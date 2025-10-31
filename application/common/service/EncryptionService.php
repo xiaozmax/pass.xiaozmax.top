@@ -284,6 +284,17 @@ class EncryptionService
      */
     private function loadEncryptionConfig()
     {
+        // 优先尝试测试环境配置
+        $testConfigFile = dirname(__DIR__, 3) . '/application/extra/encryption_test.php';
+        if (file_exists($testConfigFile)) {
+            try {
+                return include $testConfigFile;
+            } catch (Exception $e) {
+                // 继续尝试其他配置
+            }
+        }
+        
+        // 尝试生产环境配置
         $configFile = dirname(__DIR__, 3) . '/application/extra/encryption.php';
         if (file_exists($configFile)) {
             try {
@@ -299,7 +310,15 @@ class EncryptionService
                 ];
             }
         }
-        return [];
+        
+        // 返回默认配置
+        return [
+            'encryption_key' => 'pm_default_key_' . md5(__DIR__ . 'password_manager'),
+            'cipher_method' => 'AES-256-CBC',
+            'key_length' => 32,
+            'iv_length' => 16,
+            'enabled' => true
+        ];
     }
     
     /**

@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>密码管理 - 编辑密码条目</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <style>
+        .password-strength {
+            height: 5px;
+            border-radius: 3px;
+            margin-top: 5px;
+            transition: all 0.3s;
+        }
+        .strength-weak { background-color: #dc3545; }
+        .strength-medium { background-color: #ffc107; }
+        .strength-strong { background-color: #28a745; }
+        
+        .password-generator {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 10px;
+        }
+        
+        .site-preview {
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            padding: 15px;
+            background: #f8f9fa;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body class="bg-light">
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container">
+            <a class="navbar-brand" href="/">
+                <i class="fa fa-shield"></i> 密码管理器
+            </a>
+            <div class="navbar-nav ml-auto">
+                <a class="nav-link" href="/entry/">返回列表</a>
+                <a class="nav-link" href="/entry/view/{$entry.id}">查看详情</a>
+                <a class="nav-link" href="/auth/logout">退出登录</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        <div class="row justify-content-center">
+            <div class="col-md-8">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">
+                            <i class="fa fa-edit"></i> 编辑密码条目: {$entry.site_name}
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <form action="/entry/edit/{$entry.id}" method="POST" id="entryForm">
+                            <div class="form-group">
+                                <label for="site_name">网站名称 <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="site_name" name="site_name" 
+                                       value="{$entry.site_name}" placeholder="例如：GitHub、微信、淘宝" required>
+                                <small class="form-text text-muted">为这个密码条目起一个容易识别的名称</small>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="site_url">网站URL</label>
+                                <input type="url" class="form-control" id="site_url" name="site_url" 
+                                       value="{$entry.site_url}" placeholder="https://example.com">
+                                <small class="form-text text-muted">网站的完整地址，包含 https:// 或 http://</small>
+                                
+                                <!-- 网站预览 -->
+                                <div id="site-preview" class="site-preview" style="display: none;">
+                                    <div class="d-flex align-items-center">
+                                        <img id="site-favicon" src="" alt="网站图标" class="mr-2" 
+                                             style="width: 32px; height: 32px; border-radius: 4px;">
+                                        <div>
+                                            <strong id="site-domain"></strong>
+                                            <br>
+                                            <small class="text-muted" id="site-full-url"></small>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="username">用户名/邮箱 <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="username" name="username" 
+                                       value="{$entry.username}" placeholder="用户名或邮箱地址" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="password">密码</label>
+                                <div class="input-group">
+                                    <input type="password" class="form-control" id="password" name="password" 
+                                           value="{$decrypted_password}" placeholder="留空表示不修改密码">
+                                    <div class="input-group-append">
+                                        <button class="btn btn-outline-secondary" type="button" 
+                                                onclick="togglePasswordVisibility()">
+                                            <i class="fa fa-eye" id="password-toggle-icon"></i>
+                                        </button>
+                                        <button class="btn btn-outline-info" type="button" 
+                                                onclick="showPasswordGenerator()">
+                                            <i class="fa fa-magic"></i> 生成
+                                        </button>
+                                    </div>
+                                </div>
+                                <div id="password-strength" class="password-strength"></div>
+                                <small id="password-strength-text" class="form-text text-muted">
+                                    留空表示不修改密码
+                                </small>
+                                
+                                <!-- 密码生成器 -->
+                                <div id="password-generator" class="password-generator" style="display: none;">
+                                    <h6><i class="fa fa-magic"></i> 密码生成器</h6>
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <div class="form-group">
+                                                <label for="gen-length">长度</label>
+                                                <input type="range" class="form-control-range" id="gen-length" 
+                                                       min="8" max="32" value="16" onchange="updatePasswordLength()">
+                                                <small><span id="length-display">16</span> 个字符</small>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="checkbox" id="gen-uppercase" checked>
+                                                <label class="form-check-label" for="gen-uppercase">大写字母 (A-Z)</label>
+                                            </div>
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="checkbox" id="gen-lowercase" checked>
+                                                <label class="form-check-label" for="gen-lowercase">小写字母 (a-z)</label>
+                                            </div>
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="checkbox" id="gen-numbers" checked>
+                                                <label class="form-check-label" for="gen-numbers">数字 (0-9)</label>
+                                            </div>
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="checkbox" id="gen-symbols">
+                                                <label class="form-check-label" for="gen-symbols">特殊符号 (!@#$%)</label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="text-center mt-3">
+                                        <button type="button" class="btn btn-primary" onclick="generatePassword()">
+                                            <i class="fa fa-refresh"></i> 生成密码
+                                        </button>
+                                        <button type="button" class="btn btn-secondary ml-2" onclick="hidePasswordGenerator()">
+                                            取消
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="group_id">分组</label>
+                                <select class="form-control" id="group_id" name="group_id">
+                                    <option value="" {if !$entry.group_id}selected{/if}>未分组</option>
+                                    {volist name="groups" id="group"}
+                                    <option value="{$group.id}" {if $entry.group_id == $group.id}selected{/if}>
+                                        {$group.name}
+                                    </option>
+                                    {/volist}
+                                </select>
+                                <small class="form-text text-muted">
+                                    选择一个分组来组织您的密码条目
+                                    <a href="/group/create" target="_blank">创建新分组</a>
+                                </small>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="notes">备注</label>
+                                <textarea class="form-control" id="notes" name="notes" rows="3" 
+                                          placeholder="可选的备注信息，如安全问题答案、特殊说明等">{$entry.notes}</textarea>
+                                <small class="form-text text-muted">最多1000个字符</small>
+                            </div>
+
+                            <!-- 条目信息 -->
+                            <div class="form-group">
+                                <div class="card bg-light">
+                                    <div class="card-body py-2">
+                                        <small class="text-muted">
+                                            <strong>创建时间:</strong> {$entry.created_at} &nbsp;&nbsp;
+                                            <strong>最后更新:</strong> {$entry.updated_at}
+                                        </small>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="form-group text-right">
+                                <a href="/entry/view/{$entry.id}" class="btn btn-info">
+                                    <i class="fa fa-eye"></i> 查看详情
+                                </a>
+                                <a href="/entry/" class="btn btn-secondary">
+                                    <i class="fa fa-times"></i> 取消
+                                </a>
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fa fa-save"></i> 保存修改
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/jquery@3.6.0/dist/jquery.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // 密码可见性切换
+        function togglePasswordVisibility() {
+            const passwordField = document.getElementById('password');
+            const toggleIcon = document.getElementById('password-toggle-icon');
+            
+            if (passwordField.type === 'password') {
+                passwordField.type = 'text';
+                toggleIcon.className = 'fa fa-eye-slash';
+            } else {
+                passwordField.type = 'password';
+                toggleIcon.className = 'fa fa-eye';
+            }
+        }
+        
+        // 密码强度检测
+        function checkPasswordStrength(password) {
+            let score = 0;
+            let feedback = [];
+            
+            if (password.length >= 8) score += 1;
+            else feedback.push('至少8个字符');
+            
+            if (/[a-z]/.test(password)) score += 1;
+            else feedback.push('包含小写字母');
+            
+            if (/[A-Z]/.test(password)) score += 1;
+            else feedback.push('包含大写字母');
+            
+            if (/[0-9]/.test(password)) score += 1;
+            else feedback.push('包含数字');
+            
+            if (/[^A-Za-z0-9]/.test(password)) score += 1;
+            else feedback.push('包含特殊字符');
+            
+            return { score, feedback };
+        }
+        
+        // 更新密码强度显示
+        function updatePasswordStrength() {
+            const password = document.getElementById('password').value;
+            const strengthBar = document.getElementById('password-strength');
+            const strengthText = document.getElementById('password-strength-text');
+            
+            if (password.length === 0) {
+                strengthBar.style.width = '0%';
+                strengthBar.className = 'password-strength';
+                strengthText.textContent = '留空表示不修改密码';
+                return;
+            }
+            
+            const { score, feedback } = checkPasswordStrength(password);
+            
+            let strengthClass = '';
+            let strengthLabel = '';
+            let width = '0%';
+            
+            if (score <= 2) {
+                strengthClass = 'strength-weak';
+                strengthLabel = '弱';
+                width = '33%';
+            } else if (score <= 4) {
+                strengthClass = 'strength-medium';
+                strengthLabel = '中等';
+                width = '66%';
+            } else {
+                strengthClass = 'strength-strong';
+                strengthLabel = '强';
+                width = '100%';
+            }
+            
+            strengthBar.style.width = width;
+            strengthBar.className = 'password-strength ' + strengthClass;
+            
+            if (feedback.length > 0) {
+                strengthText.textContent = `密码强度: ${strengthLabel}。建议: ${feedback.join('、')}`;
+            } else {
+                strengthText.textContent = `密码强度: ${strengthLabel}。密码很安全！`;
+            }
+        }
+        
+        // 网站URL预览
+        function updateSitePreview() {
+            const url = document.getElementById('site_url').value;
+            const preview = document.getElementById('site-preview');
+            
+            if (!url) {
+                preview.style.display = 'none';
+                return;
+            }
+            
+            try {
+                const urlObj = new URL(url);
+                const domain = urlObj.hostname;
+                
+                document.getElementById('site-domain').textContent = domain;
+                document.getElementById('site-full-url').textContent = url;
+                document.getElementById('site-favicon').src = `https://www.google.com/s2/favicons?domain=${domain}`;
+                
+                preview.style.display = 'block';
+            } catch (e) {
+                preview.style.display = 'none';
+            }
+        }
+        
+        // 密码生成器
+        function showPasswordGenerator() {
+            document.getElementById('password-generator').style.display = 'block';
+        }
+        
+        function hidePasswordGenerator() {
+            document.getElementById('password-generator').style.display = 'none';
+        }
+        
+        function updatePasswordLength() {
+            const length = document.getElementById('gen-length').value;
+            document.getElementById('length-display').textContent = length;
+        }
+        
+        function generatePassword() {
+            const length = parseInt(document.getElementById('gen-length').value);
+            const useUppercase = document.getElementById('gen-uppercase').checked;
+            const useLowercase = document.getElementById('gen-lowercase').checked;
+            const useNumbers = document.getElementById('gen-numbers').checked;
+            const useSymbols = document.getElementById('gen-symbols').checked;
+            
+            let charset = '';
+            if (useUppercase) charset += 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+            if (useLowercase) charset += 'abcdefghijklmnopqrstuvwxyz';
+            if (useNumbers) charset += '0123456789';
+            if (useSymbols) charset += '!@#$%^&*()_+-=[]{}|;:,.<>?';
+            
+            if (charset === '') {
+                alert('请至少选择一种字符类型');
+                return;
+            }
+            
+            let password = '';
+            for (let i = 0; i < length; i++) {
+                password += charset.charAt(Math.floor(Math.random() * charset.length));
+            }
+            
+            document.getElementById('password').value = password;
+            updatePasswordStrength();
+            hidePasswordGenerator();
+        }
+        
+        // 事件监听
+        $(document).ready(function() {
+            $('#password').on('input', updatePasswordStrength);
+            $('#site_url').on('input', updateSitePreview);
+            
+            // 初始化网站预览
+            updateSitePreview();
+            
+            // 表单验证
+            $('#entryForm').on('submit', function(e) {
+                const siteName = $('#site_name').val().trim();
+                const username = $('#username').val().trim();
+                
+                if (!siteName) {
+                    alert('请输入网站名称');
+                    e.preventDefault();
+                    return false;
+                }
+                
+                if (!username) {
+                    alert('请输入用户名');
+                    e.preventDefault();
+                    return false;
+                }
+                
+                return true;
+            });
+        });
+    </script>
+</body>
+</html>

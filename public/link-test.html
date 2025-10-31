@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>链接测试页面</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="container mt-5">
+        <h1>链接测试页面</h1>
+        <p>测试所有主要页面的跳转链接是否正常工作</p>
+        
+        <div class="row">
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header">
+                        <h5>主要页面链接</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="list-group">
+                            <a href="/" class="list-group-item list-group-item-action">
+                                <i class="fas fa-home"></i> 首页
+                            </a>
+                            <a href="/dashboard" class="list-group-item list-group-item-action">
+                                <i class="fas fa-tachometer-alt"></i> 仪表板
+                            </a>
+                            <a href="/entry/" class="list-group-item list-group-item-action">
+                                <i class="fas fa-key"></i> 密码条目列表
+                            </a>
+                            <a href="/entry/create" class="list-group-item list-group-item-action">
+                                <i class="fas fa-plus"></i> 新建密码条目
+                            </a>
+                            <a href="/group/" class="list-group-item list-group-item-action">
+                                <i class="fas fa-folder"></i> 分组管理
+                            </a>
+                            <a href="/group/create" class="list-group-item list-group-item-action">
+                                <i class="fas fa-folder-plus"></i> 新建分组
+                            </a>
+                            <a href="/permission/shared-groups" class="list-group-item list-group-item-action">
+                                <i class="fas fa-share-alt"></i> 共享分组
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header">
+                        <h5>用户相关链接</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="list-group">
+                            <a href="/auth/login" class="list-group-item list-group-item-action">
+                                <i class="fas fa-sign-in-alt"></i> 用户登录
+                            </a>
+                            <a href="/auth/register" class="list-group-item list-group-item-action">
+                                <i class="fas fa-user-plus"></i> 用户注册
+                            </a>
+                            <a href="/user/profile" class="list-group-item list-group-item-action">
+                                <i class="fas fa-user-edit"></i> 个人资料
+                            </a>
+                            <a href="/user/realname-auth" class="list-group-item list-group-item-action">
+                                <i class="fas fa-id-card"></i> 实名认证
+                            </a>
+                            <a href="/user/face-auth" class="list-group-item list-group-item-action">
+                                <i class="fas fa-camera"></i> 人脸认证
+                            </a>
+                            <a href="/auth/logout" class="list-group-item list-group-item-action">
+                                <i class="fas fa-sign-out-alt"></i> 退出登录
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="row mt-4">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h5>测试工具</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="list-group">
+                            <a href="/test-runner.html" class="list-group-item list-group-item-action">
+                                <i class="fas fa-vial"></i> 前端功能测试
+                            </a>
+                            <a href="/test/url" class="list-group-item list-group-item-action">
+                                <i class="fas fa-link"></i> URL生成测试
+                            </a>
+                            <a href="/test/route" class="list-group-item list-group-item-action">
+                                <i class="fas fa-route"></i> 路由解析测试
+                            </a>
+                            <a href="/debug-route.php" class="list-group-item list-group-item-action">
+                                <i class="fas fa-bug"></i> 路由调试信息
+                            </a>
+                            <a href="/route-test.php" class="list-group-item list-group-item-action">
+                                <i class="fas fa-cog"></i> 路由配置测试
+                            </a>
+                            <a href="/template-test.html" class="list-group-item list-group-item-action">
+                                <i class="fas fa-file-code"></i> 模板渲染测试
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="alert alert-info mt-4">
+            <h6><i class="fas fa-info-circle"></i> 使用说明</h6>
+            <p>点击上方链接测试各个页面是否能正常访问。如果遇到404错误，说明对应的控制器方法可能还未实现。</p>
+            <p>所有链接都使用了正确的路由格式，与dashboard页面中的链接保持一致。</p>
+        </div>
+    </div>
+    
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

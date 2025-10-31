@@ -1,0 +1,190 @@
+{extend name="layout/base" /}
+
+{block name="title"}用户登录 - 多用户密码管理系统{/block}
+
+{block name="css"}
+<style>
+    .login-container {
+        max-width: 450px;
+        margin: 80px auto;
+    }
+    .login-card {
+        border: none;
+        border-radius: 10px;
+        box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
+    }
+    .login-header {
+        background: linear-gradient(135deg, #007bff, #0056b3);
+        color: white;
+        border-radius: 10px 10px 0 0;
+        padding: 2rem;
+        text-align: center;
+    }
+    .login-body {
+        padding: 2rem;
+    }
+    .form-group label {
+        font-weight: 600;
+        color: #495057;
+    }
+    .form-control {
+        border-radius: 8px;
+        border: 1px solid #ced4da;
+        padding: 0.75rem 1rem;
+    }
+    .form-control:focus {
+        border-color: #007bff;
+        box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+    }
+    .btn-login {
+        background: linear-gradient(135deg, #007bff, #0056b3);
+        border: none;
+        border-radius: 8px;
+        padding: 0.75rem 2rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+    .btn-login:hover {
+        background: linear-gradient(135deg, #0056b3, #004085);
+        transform: translateY(-1px);
+    }
+    .register-link {
+        text-align: center;
+        margin-top: 1rem;
+    }
+    .forgot-password {
+        text-align: center;
+        margin-top: 1rem;
+    }
+</style>
+{/block}
+
+{block name="content"}
+<div class="login-container">
+    <div class="card login-card">
+        <div class="login-header">
+            <h3><i class="fas fa-sign-in-alt"></i> 用户登录</h3>
+            <p class="mb-0">访问您的密码管理账户</p>
+        </div>
+        <div class="login-body">
+            <form id="loginForm" action="{:url('/auth/login')}" method="post" data-validate="true">
+                <div class="form-group">
+                    <label for="login">
+                        <i class="fas fa-user"></i> 用户名或邮箱
+                    </label>
+                    <input type="text" class="form-control" id="login" name="login" 
+                           placeholder="请输入用户名或邮箱地址" required 
+                           data-validate="required"
+                           data-autosave="login_username">
+                </div>
+
+                <div class="form-group">
+                    <label for="password">
+                        <i class="fas fa-lock"></i> 密码
+                    </label>
+                    <div class="input-group">
+                        <input type="password" class="form-control" id="password" name="password" 
+                               placeholder="请输入密码" required 
+                               data-validate="required|password">
+                        <div class="input-group-append">
+                            <button class="btn btn-outline-secondary" type="button" id="togglePassword">
+                                <i class="fas fa-eye" id="toggleIcon"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="remember" name="remember">
+                        <label class="form-check-label" for="remember">
+                            记住我
+                        </label>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-login btn-block">
+                    <i class="fas fa-sign-in-alt"></i> 立即登录
+                </button>
+            </form>
+
+            <div class="forgot-password">
+                <a href="#" class="text-muted">忘记密码？</a>
+            </div>
+
+            <div class="register-link">
+                <p class="text-muted">还没有账户？ <a href="{:url('auth/register')}">立即注册</a></p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 安全提示 -->
+<div class="row mt-4">
+    <div class="col-md-8 offset-md-2">
+        <div class="alert alert-info" role="alert">
+            <h6><i class="fas fa-shield-alt"></i> 安全提示</h6>
+            <ul class="mb-0">
+                <li>请确保您在安全的网络环境下登录</li>
+                <li>不要在公共计算机上保存登录信息</li>
+                <li>如发现异常登录活动，请立即修改密码</li>
+            </ul>
+        </div>
+    </div>
+</div>
+{/block}
+
+{block name="js"}
+<script>
+$(document).ready(function() {
+    // 密码显示/隐藏切换
+    $('#togglePassword').on('click', function() {
+        var passwordField = $('#password');
+        var toggleIcon = $('#toggleIcon');
+        
+        if (passwordField.attr('type') === 'password') {
+            passwordField.attr('type', 'text');
+            toggleIcon.removeClass('fa-eye').addClass('fa-eye-slash');
+        } else {
+            passwordField.attr('type', 'password');
+            toggleIcon.removeClass('fa-eye-slash').addClass('fa-eye');
+        }
+    });
+    
+    // 表单提交验证
+    $('#loginForm').on('submit', function(e) {
+        var login = $('#login').val().trim();
+        var password = $('#password').val();
+        
+        if (login === '') {
+            e.preventDefault();
+            alert('请输入用户名或邮箱');
+            $('#login').focus();
+            return false;
+        }
+        
+        if (password === '') {
+            e.preventDefault();
+            alert('请输入密码');
+            $('#password').focus();
+            return false;
+        }
+    });
+    
+    // 记住我功能
+    if (localStorage.getItem('remember_login')) {
+        $('#login').val(localStorage.getItem('remember_login'));
+        $('#remember').prop('checked', true);
+    }
+    
+    $('#loginForm').on('submit', function() {
+        if ($('#remember').is(':checked')) {
+            localStorage.setItem('remember_login', $('#login').val());
+        } else {
+            localStorage.removeItem('remember_login');
+        }
+    });
+});
+</script>
+{/block}

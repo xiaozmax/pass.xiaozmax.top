@@ -1,0 +1,194 @@
+{extend name="layout/base" /}
+
+{block name="title"}分组管理 - 多用户密码管理系统{/block}
+
+{block name="css"}
+<style>
+    .group-card {
+        transition: transform 0.2s;
+    }
+    .group-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    }
+    .permission-badge {
+        font-size: 0.8em;
+    }
+    .stats-card {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+    }
+</style>
+{/block}
+
+{block name="content"}
+    <div class="container-fluid mt-4">
+        <!-- 统计信息 -->
+        <div class="row mb-4">
+            <div class="col-md-12">
+                <div class="card stats-card">
+                    <div class="card-body">
+                        <div class="row text-center">
+                            <div class="col-md-4">
+                                <h3>{$stats.total}</h3>
+                                <p class="mb-0">总分组数</p>
+                            </div>
+                            <div class="col-md-4">
+                                <h3>{$stats.with_entries}</h3>
+                                <p class="mb-0">有条目分组</p>
+                            </div>
+                            <div class="col-md-4">
+                                <h3>{$stats.shared}</h3>
+                                <p class="mb-0">已共享分组</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 搜索和操作栏 -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="search-container">
+                    <form method="GET" action="/group/" class="form-inline">
+                        <div class="form-group mr-3 flex-fill">
+                            <input type="text" name="keyword" class="form-control w-100" 
+                                   placeholder="搜索分组名称、描述..." 
+                                   value="{$keyword}">
+                        </div>
+                        <div class="btn-group-responsive">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-search"></i> <span class="hide-mobile">搜索</span>
+                            </button>
+                            <a href="/group/create" class="btn btn-success">
+                                <i class="fas fa-plus"></i> <span class="hide-mobile">新建分组</span>
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- 分组列表 -->
+        <div class="row">
+            {volist name="groups" id="group"}
+            <div class="col-md-6 col-lg-4 mb-3">
+                <div class="card group-card h-100">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <h5 class="card-title mb-0">
+                                <i class="fa fa-folder text-primary"></i> {$group.name}
+                            </h5>
+                            <span class="badge badge-info permission-badge">
+                                {$group.permission_level_text}
+                            </span>
+                        </div>
+                        
+                        {if $group.description}
+                        <p class="card-text text-muted">
+                            {$group.description|mb_substr=0,80,'utf-8'}
+                            {if mb_strlen($group.description, 'utf-8') > 80}...{/if}
+                        </p>
+                        {else}
+                        <p class="card-text text-muted">暂无描述</p>
+                        {/if}
+                        
+                        <div class="row text-center mb-3">
+                            <div class="col-6">
+                                <small class="text-muted">密码条目</small>
+                                <div class="h5 mb-0">{$group.entry_count}</div>
+                            </div>
+                            <div class="col-6">
+                                <small class="text-muted">授权用户</small>
+                                <div class="h5 mb-0">{$group.authorized_user_count}</div>
+                            </div>
+                        </div>
+                        
+                        <div class="text-right">
+                            <small class="text-muted">
+                                创建于 {$group.created_at|date='m-d H:i'}
+                            </small>
+                        </div>
+                    </div>
+                    <div class="card-footer bg-transparent">
+                        <div class="btn-group-responsive">
+                            <a href="/group/edit/{$group.id}" 
+                               class="btn btn-outline-success btn-sm">
+                                <i class="fas fa-edit"></i> <span class="hide-mobile">编辑</span>
+                            </a>
+                            <a href="/group/authorize/{$group.id}" 
+                               class="btn btn-outline-info btn-sm">
+                                <i class="fas fa-users"></i> <span class="hide-mobile">授权</span>
+                            </a>
+                            <button class="btn btn-outline-danger btn-sm" 
+                                    onclick="deleteGroup({$group.id}, '{$group.name}', {$group.entry_count})">
+                                <i class="fas fa-trash"></i> <span class="hide-mobile">删除</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {/volist}
+        </div>
+
+        <!-- 分页 -->
+        {if $groups->total() > 0}
+        <div class="row mt-4">
+            <div class="col-12">
+                <div class="pagination-container">
+                    <div class="text-muted">
+                        显示第 {$groups->currentPage()} 页，共 {$groups->lastPage()} 页，
+                        总计 {$groups->total()} 个分组
+                    </div>
+                    <div>
+                        {$groups->render()}
+                    </div>
+                </div>
+            </div>
+        </div>
+        {else}
+        <div class="row">
+            <div class="col-12">
+                <div class="empty-state">
+                    <i class="fas fa-folder-open"></i>
+                    <h5>暂无分组</h5>
+                    <p>点击上方"新建分组"按钮创建您的第一个分组</p>
+                    <a href="/group/create" class="btn btn-primary btn-block-mobile">
+                        <i class="fas fa-plus"></i> 新建分组
+                    </a>
+                </div>
+            </div>
+        </div>
+        {/if}
+    </div>
+{/block}
+
+{block name="js"}
+<script>
+        // 删除分组
+        function deleteGroup(groupId, groupName, entryCount) {
+            if (entryCount > 0) {
+                alert('分组 "' + groupName + '" 中还有 ' + entryCount + ' 个密码条目，请先移动或删除这些条目后再删除分组。');
+                return;
+            }
+            
+            if (confirm('确定要删除分组 "' + groupName + '" 吗？此操作不可恢复。')) {
+                $.ajax({
+                    url: '/group/delete/' + groupId,
+                    method: 'DELETE',
+                    success: function(response) {
+                        if (response.code === 1) {
+                            location.reload();
+                        } else {
+                            alert('删除失败: ' + response.msg);
+                        }
+                    },
+                    error: function() {
+                        alert('网络错误，请稍后重试');
+                    }
+                });
+            }
+        }
+</script>
+{/block}

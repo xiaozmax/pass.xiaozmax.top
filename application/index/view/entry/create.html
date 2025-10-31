@@ -1,0 +1,222 @@
+{extend name="layout/base" /}
+
+{block name="title"}新建密码条目 - 多用户密码管理系统{/block}
+
+{block name="css"}
+<style>
+    .password-generator {
+        background: #f8f9fa;
+        border: 1px solid #dee2e6;
+        border-radius: 12px;
+        padding: 1.5rem;
+        margin-top: 1rem;
+    }
+
+    .site-preview {
+        border: 1px solid #dee2e6;
+        border-radius: 12px;
+        padding: 1rem;
+        background: #f8f9fa;
+        margin-top: 1rem;
+    }
+
+    .form-control:focus {
+        border-color: #007bff;
+        box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+    }
+</style>
+{/block}
+
+{block name="content"}
+<div class="container-fluid mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fa fa-plus"></i> 新建密码条目
+                    </h5>
+                    {if isset($debugInfo)}
+                    <small class="text-muted">
+                        调试: {$debugInfo.controller}/{$debugInfo.action} - {$debugInfo.url}
+                    </small>
+                    {/if}
+                </div>
+                <div class="card-body">
+                    <form action="/entry/create" method="POST" id="entryForm" data-validate="true">
+                        <div class="form-group">
+                            <label for="site_name">网站名称 <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="site_name" name="site_name"
+                                placeholder="例如：GitHub、微信、淘宝" required
+                                data-validate="required|minLength:2|maxLength:100" data-autosave="entry_site_name">
+                            <small class="form-text text-muted">为这个密码条目起一个容易识别的名称</small>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="site_url">网站URL</label>
+                            <input type="url" class="form-control" id="site_url" name="site_url"
+                                placeholder="https://example.com" data-validate="url" data-autosave="entry_site_url">
+                            <small class="form-text text-muted">网站的完整地址，包含 https:// 或 http://</small>
+
+                            <!-- 网站预览 -->
+                            <div id="site-preview" class="site-preview" style="display: none;">
+                                <div class="d-flex align-items-center">
+                                    <img id="site-favicon" src="" alt="网站图标" class="mr-2"
+                                        style="width: 32px; height: 32px; border-radius: 4px;">
+                                    <div>
+                                        <strong id="site-domain"></strong>
+                                        <br>
+                                        <small class="text-muted" id="site-full-url"></small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="username">用户名/邮箱 <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="username" name="username" placeholder="用户名或邮箱地址"
+                                required data-validate="required|minLength:1|maxLength:100"
+                                data-autosave="entry_username">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="password">密码 <span class="text-danger">*</span></label>
+                            <div class="input-group">
+                                <input type="password" class="form-control" id="password" name="password"
+                                    placeholder="输入密码" required data-validate="required|strongPassword"
+                                    data-autosave="entry_password" id="passwordInput">
+                                <div class="input-group-append">
+                                    <button class="btn btn-outline-secondary" type="button"
+                                        onclick="togglePasswordVisibility()">
+                                        <i class="fas fa-eye" id="password-toggle-icon"></i>
+                                    </button>
+                                    <button class="btn btn-outline-info" type="button" id="passwordGeneratorBtn">
+                                        <i class="fas fa-magic"></i> <span class="hide-mobile">生成</span>
+                                    </button>
+                                    <button class="btn btn-outline-success" type="button" onclick="copyPassword()">
+                                        <i class="fas fa-copy"></i> <span class="hide-mobile">复制</span>
+                                    </button>
+                                </div>
+                            </div>
+                            <!-- 密码强度指示器将由JavaScript自动创建 -->
+                        </div>
+
+                        <div class="form-group">
+                            <label for="group_id">分组</label>
+                            <select class="form-control" id="group_id" name="group_id">
+                                <option value="">未分组</option>
+                                {volist name="groups" id="group"}
+                                <option value="{$group.id}">{$group.name}</option>
+                                {/volist}
+                            </select>
+                            <small class="form-text text-muted">
+                                选择一个分组来组织您的密码条目
+                                <a href="/group/create" target="_blank">创建新分组</a>
+                            </small>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="notes">备注</label>
+                            <textarea class="form-control" id="notes" name="notes" rows="3"
+                                placeholder="可选的备注信息，如安全问题答案、特殊说明等" data-validate="maxLength:1000"
+                                data-autosave="entry_notes"></textarea>
+                            <small class="form-text text-muted">最多1000个字符</small>
+                        </div>
+
+                        <div class="form-group text-right">
+                            <a href="/entry/" class="btn btn-secondary btn-block-mobile">
+                                <i class="fas fa-times"></i> 取消
+                            </a>
+                            <button type="submit" class="btn btn-primary btn-block-mobile">
+                                <i class="fas fa-save"></i> 保存条目
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{/block}
+
+{block name="js"}
+<script>
+    // 密码可见性切换
+    function togglePasswordVisibility() {
+        const passwordField = document.getElementById('password');
+        const toggleIcon = document.getElementById('password-toggle-icon');
+
+        if (passwordField.type === 'password') {
+            passwordField.type = 'text';
+            toggleIcon.className = 'fas fa-eye-slash';
+        } else {
+            passwordField.type = 'password';
+            toggleIcon.className = 'fas fa-eye';
+        }
+    }
+
+    // 复制密码
+    function copyPassword() {
+        const password = document.getElementById('password').value;
+        if (password) {
+            PasswordManager.copyToClipboard(password, '密码已复制到剪贴板');
+        } else {
+            PasswordManager.showMessage('请先输入密码', 'warning');
+        }
+    }
+
+    // 网站URL预览
+    function updateSitePreview() {
+        const url = document.getElementById('site_url').value;
+        const preview = document.getElementById('site-preview');
+
+        if (!url) {
+            preview.style.display = 'none';
+            return;
+        }
+
+        try {
+            const urlObj = new URL(url);
+            const domain = urlObj.hostname;
+
+            document.getElementById('site-domain').textContent = domain;
+            document.getElementById('site-full-url').textContent = url;
+            document.getElementById('site-favicon').src = `https://www.google.com/s2/favicons?domain=${domain}`;
+
+            preview.style.display = 'block';
+        } catch (e) {
+            preview.style.display = 'none';
+        }
+    }
+
+    // 事件监听
+    $(document).ready(function () {
+        // 初始化密码强度指示器
+        $('#passwordInput').passwordStrengthMeter({
+            showText: true,
+            showProgress: true,
+            showFeedback: true,
+            showEntropy: true
+        });
+
+        // 初始化密码生成器
+        $('#passwordGeneratorBtn').passwordGenerator({
+            targetInput: '#passwordInput'
+        });
+
+        // 网站URL预览
+        $('#site_url').on('input', updateSitePreview);
+
+        // 表单提交成功后清除自动保存的数据
+        $('#entryForm').on('submit', function () {
+            setTimeout(() => {
+                localStorage.removeItem('autosave_entry_site_name');
+                localStorage.removeItem('autosave_entry_site_url');
+                localStorage.removeItem('autosave_entry_username');
+                localStorage.removeItem('autosave_entry_password');
+                localStorage.removeItem('autosave_entry_notes');
+            }, 1000);
+        });
+    });
+</script>
+{/block}

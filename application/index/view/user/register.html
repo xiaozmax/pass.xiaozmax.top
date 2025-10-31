@@ -1,0 +1,304 @@
+{extend name="layout/base" /}
+
+{block name="title"}用户注册 - 多用户密码管理系统{/block}
+
+{block name="css"}
+<style>
+    .register-container {
+        max-width: 500px;
+        margin: 50px auto;
+    }
+    .register-card {
+        border: none;
+        border-radius: 10px;
+        box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
+    }
+    .register-header {
+        background: linear-gradient(135deg, #007bff, #0056b3);
+        color: white;
+        border-radius: 10px 10px 0 0;
+        padding: 2rem;
+        text-align: center;
+    }
+    .register-body {
+        padding: 2rem;
+    }
+    .form-group label {
+        font-weight: 600;
+        color: #495057;
+    }
+    .form-control {
+        border-radius: 8px;
+        border: 1px solid #ced4da;
+        padding: 0.75rem 1rem;
+    }
+    .form-control:focus {
+        border-color: #007bff;
+        box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+    }
+    .btn-register {
+        background: linear-gradient(135deg, #007bff, #0056b3);
+        border: none;
+        border-radius: 8px;
+        padding: 0.75rem 2rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+    .btn-register:hover {
+        background: linear-gradient(135deg, #0056b3, #004085);
+        transform: translateY(-1px);
+    }
+    .login-link {
+        text-align: center;
+        margin-top: 1rem;
+    }
+    .password-strength {
+        margin-top: 0.5rem;
+    }
+    .strength-bar {
+        height: 4px;
+        border-radius: 2px;
+        background-color: #e9ecef;
+        overflow: hidden;
+    }
+    .strength-fill {
+        height: 100%;
+        transition: all 0.3s ease;
+        width: 0%;
+    }
+    .strength-weak { background-color: #dc3545; }
+    .strength-medium { background-color: #ffc107; }
+    .strength-strong { background-color: #28a745; }
+</style>
+{/block}
+
+{block name="content"}
+<div class="register-container">
+    <div class="card register-card">
+        <div class="register-header">
+            <h3><i class="fas fa-user-plus"></i> 用户注册</h3>
+            <p class="mb-0">创建您的密码管理账户</p>
+        </div>
+        <div class="register-body">
+            <form id="registerForm" action="{:url('/auth/register')}" method="post" data-validate="true">
+                <div class="form-group">
+                    <label for="username">
+                        <i class="fas fa-user"></i> 用户名
+                    </label>
+                    <input type="text" class="form-control" id="username" name="username" 
+                           placeholder="请输入用户名（3-50个字符，仅限字母数字）" required
+                           data-validate="required|username|minLength:3|maxLength:50"
+                           data-autosave="register_username">
+                    <small class="form-text text-muted">用户名将用于登录，只能包含字母和数字</small>
+                </div>
+
+                <div class="form-group">
+                    <label for="email">
+                        <i class="fas fa-envelope"></i> 邮箱地址
+                    </label>
+                    <input type="email" class="form-control" id="email" name="email" 
+                           placeholder="请输入邮箱地址" required
+                           data-validate="required|email"
+                           data-autosave="register_email">
+                    <small class="form-text text-muted">邮箱也可用于登录</small>
+                </div>
+
+                <div class="form-group">
+                    <label for="password">
+                        <i class="fas fa-lock"></i> 密码
+                    </label>
+                    <input type="password" class="form-control" id="password" name="password" 
+                           placeholder="请输入密码（至少6个字符）" required
+                           data-validate="required|strongPassword"
+                           data-strength="true">
+                    <div class="password-strength">
+                        <div class="strength-bar">
+                            <div class="strength-fill" id="strengthFill"></div>
+                        </div>
+                        <small class="form-text" id="strengthText">请输入密码</small>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="confirm_password">
+                        <i class="fas fa-lock"></i> 确认密码
+                    </label>
+                    <input type="password" class="form-control" id="confirm_password" name="confirm_password" 
+                           placeholder="请再次输入密码" required
+                           data-validate="required|confirmPassword">
+                    <small class="form-text text-muted" id="confirmText"></small>
+                </div>
+
+                <div class="form-group">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="agree" required>
+                        <label class="form-check-label" for="agree">
+                            我已阅读并同意 <a href="#" data-toggle="modal" data-target="#termsModal">服务条款</a> 和 <a href="#" data-toggle="modal" data-target="#privacyModal">隐私政策</a>
+                        </label>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-register btn-block">
+                    <i class="fas fa-user-plus"></i> 立即注册
+                </button>
+            </form>
+
+            <div class="login-link">
+                <p class="text-muted">已有账户？ <a href="{:url('/auth/login')}">立即登录</a></p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 服务条款模态框 -->
+<div class="modal fade" id="termsModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">服务条款</h5>
+                <button type="button" class="close" data-dismiss="modal">
+                    <span>&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <h6>1. 服务说明</h6>
+                <p>本系统为用户提供安全的密码管理服务，用户可以存储、管理和共享密码信息。</p>
+                
+                <h6>2. 用户责任</h6>
+                <p>用户应妥善保管账户信息，不得将账户借给他人使用。用户对其账户下的所有活动承担责任。</p>
+                
+                <h6>3. 数据安全</h6>
+                <p>我们采用行业标准的加密技术保护用户数据，但用户也应采取适当措施保护自己的信息安全。</p>
+                
+                <h6>4. 服务变更</h6>
+                <p>我们保留随时修改或终止服务的权利，但会提前通知用户重要变更。</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">关闭</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 隐私政策模态框 -->
+<div class="modal fade" id="privacyModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">隐私政策</h5>
+                <button type="button" class="close" data-dismiss="modal">
+                    <span>&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <h6>1. 信息收集</h6>
+                <p>我们收集您提供的注册信息、密码条目和使用日志，用于提供和改进服务。</p>
+                
+                <h6>2. 信息使用</h6>
+                <p>您的信息仅用于提供密码管理服务，不会用于其他商业目的。</p>
+                
+                <h6>3. 信息保护</h6>
+                <p>我们使用加密技术保护您的数据，并限制员工访问您的个人信息。</p>
+                
+                <h6>4. 信息共享</h6>
+                <p>除法律要求外，我们不会与第三方共享您的个人信息。</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">关闭</button>
+            </div>
+        </div>
+    </div>
+</div>
+{/block}
+
+{block name="js"}
+<script>
+$(document).ready(function() {
+    // 密码强度检测
+    $('#password').on('input', function() {
+        var password = $(this).val();
+        var strength = checkPasswordStrength(password);
+        updateStrengthIndicator(strength);
+    });
+    
+    // 确认密码验证
+    $('#confirm_password').on('input', function() {
+        var password = $('#password').val();
+        var confirmPassword = $(this).val();
+        var confirmText = $('#confirmText');
+        
+        if (confirmPassword === '') {
+            confirmText.text('').removeClass('text-success text-danger');
+        } else if (password === confirmPassword) {
+            confirmText.text('密码匹配').removeClass('text-danger').addClass('text-success');
+        } else {
+            confirmText.text('密码不匹配').removeClass('text-success').addClass('text-danger');
+        }
+    });
+    
+    // 表单提交验证
+    $('#registerForm').on('submit', function(e) {
+        var password = $('#password').val();
+        var confirmPassword = $('#confirm_password').val();
+        
+        if (password !== confirmPassword) {
+            e.preventDefault();
+            alert('两次输入的密码不一致');
+            return false;
+        }
+        
+        if (password.length < 6) {
+            e.preventDefault();
+            alert('密码长度至少6个字符');
+            return false;
+        }
+        
+        if (!$('#agree').is(':checked')) {
+            e.preventDefault();
+            alert('请先同意服务条款和隐私政策');
+            return false;
+        }
+    });
+});
+
+function checkPasswordStrength(password) {
+    var strength = 0;
+    
+    if (password.length >= 6) strength += 1;
+    if (password.length >= 10) strength += 1;
+    if (/[a-z]/.test(password)) strength += 1;
+    if (/[A-Z]/.test(password)) strength += 1;
+    if (/[0-9]/.test(password)) strength += 1;
+    if (/[^A-Za-z0-9]/.test(password)) strength += 1;
+    
+    return Math.min(strength, 3);
+}
+
+function updateStrengthIndicator(strength) {
+    var fill = $('#strengthFill');
+    var text = $('#strengthText');
+    
+    fill.removeClass('strength-weak strength-medium strength-strong');
+    
+    switch(strength) {
+        case 0:
+        case 1:
+            fill.css('width', '33%').addClass('strength-weak');
+            text.text('密码强度：弱').removeClass('text-success text-warning').addClass('text-danger');
+            break;
+        case 2:
+            fill.css('width', '66%').addClass('strength-medium');
+            text.text('密码强度：中等').removeClass('text-success text-danger').addClass('text-warning');
+            break;
+        case 3:
+            fill.css('width', '100%').addClass('strength-strong');
+            text.text('密码强度：强').removeClass('text-warning text-danger').addClass('text-success');
+            break;
+        default:
+            fill.css('width', '0%');
+            text.text('请输入密码').removeClass('text-success text-warning text-danger');
+    }
+}
+</script>
+{/block}

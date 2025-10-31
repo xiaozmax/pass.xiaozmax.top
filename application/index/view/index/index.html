@@ -1,0 +1,345 @@
+{extend name="layout/base" /}
+
+{block name="title"}多用户密码管理系统{/block}
+
+{block name="css"}
+<style>
+    .hero-section {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 5rem 0;
+        margin-top: -20px;
+    }
+    .hero-content {
+        text-align: center;
+    }
+    .hero-title {
+        font-size: 3.5rem;
+        font-weight: bold;
+        margin-bottom: 1.5rem;
+    }
+    .hero-subtitle {
+        font-size: 1.25rem;
+        margin-bottom: 2rem;
+        opacity: 0.9;
+    }
+    .hero-buttons {
+        margin-top: 2rem;
+    }
+    .hero-btn {
+        padding: 1rem 2rem;
+        font-size: 1.1rem;
+        border-radius: 50px;
+        margin: 0 0.5rem;
+        transition: all 0.3s ease;
+    }
+    .hero-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.2);
+    }
+    .features-section {
+        padding: 5rem 0;
+        background-color: #f8f9fa;
+    }
+    .feature-card {
+        text-align: center;
+        padding: 2rem;
+        border: none;
+        border-radius: 15px;
+        box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+        transition: all 0.3s ease;
+        height: 100%;
+    }
+    .feature-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
+    }
+    .feature-icon {
+        width: 80px;
+        height: 80px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2rem;
+        color: white;
+        margin: 0 auto 1.5rem;
+    }
+    .security-section {
+        padding: 5rem 0;
+    }
+    .security-item {
+        display: flex;
+        align-items: center;
+        margin-bottom: 2rem;
+    }
+    .security-icon {
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        color: white;
+        margin-right: 1.5rem;
+        flex-shrink: 0;
+    }
+    .cta-section {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 4rem 0;
+        text-align: center;
+    }
+    .stats-section {
+        padding: 3rem 0;
+        background-color: white;
+    }
+    .stat-item {
+        text-align: center;
+        margin-bottom: 2rem;
+    }
+    .stat-number {
+        font-size: 3rem;
+        font-weight: bold;
+        color: #667eea;
+    }
+    .stat-label {
+        color: #6c757d;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        font-size: 0.875rem;
+    }
+</style>
+{/block}
+
+{block name="content"}
+<!-- 英雄区域 -->
+<section class="hero-section">
+    <div class="container">
+        <div class="hero-content">
+            <h1 class="hero-title">安全的密码管理解决方案</h1>
+            <p class="hero-subtitle">
+                保护您的数字生活，管理所有密码，支持多用户协作和实名认证
+            </p>
+            <div class="hero-buttons">
+                <a href="/auth/register" class="btn btn-light hero-btn">
+                    <i class="fas fa-user-plus"></i> 立即注册
+                </a>
+                <a href="/auth/login" class="btn btn-outline-light hero-btn">
+                    <i class="fas fa-sign-in-alt"></i> 用户登录
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 统计数据 -->
+<section class="stats-section">
+    <div class="container">
+        <div class="row">
+            <div class="col-md-3">
+                <div class="stat-item">
+                    <div class="stat-number">256</div>
+                    <div class="stat-label">位加密</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-item">
+                    <div class="stat-number">99.9%</div>
+                    <div class="stat-label">可用性</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-item">
+                    <div class="stat-number">24/7</div>
+                    <div class="stat-label">安全监控</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-item">
+                    <div class="stat-number">ISO</div>
+                    <div class="stat-label">安全认证</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 功能特性 -->
+<section class="features-section">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2>为什么选择我们？</h2>
+            <p class="text-muted">专业的密码管理功能，保障您的数字安全</p>
+        </div>
+        
+        <div class="row">
+            <div class="col-md-4 mb-4">
+                <div class="card feature-card">
+                    <div class="feature-icon bg-primary mx-auto">
+                        <i class="fas fa-shield-alt"></i>
+                    </div>
+                    <h4>军用级加密</h4>
+                    <p class="text-muted">
+                        采用AES-256加密算法，确保您的密码数据绝对安全，
+                        即使是我们也无法查看您的密码内容。
+                    </p>
+                </div>
+            </div>
+            
+            <div class="col-md-4 mb-4">
+                <div class="card feature-card">
+                    <div class="feature-icon bg-success mx-auto">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <h4>多用户协作</h4>
+                    <p class="text-muted">
+                        支持团队密码共享，灵活的权限管理，
+                        让团队协作更加安全高效。
+                    </p>
+                </div>
+            </div>
+            
+            <div class="col-md-4 mb-4">
+                <div class="card feature-card">
+                    <div class="feature-icon bg-info mx-auto">
+                        <i class="fas fa-id-card"></i>
+                    </div>
+                    <h4>实名认证</h4>
+                    <p class="text-muted">
+                        集成腾讯云实名认证和人脸识别，
+                        确保账户安全，防止恶意访问。
+                    </p>
+                </div>
+            </div>
+            
+            <div class="col-md-4 mb-4">
+                <div class="card feature-card">
+                    <div class="feature-icon bg-warning mx-auto">
+                        <i class="fas fa-key"></i>
+                    </div>
+                    <h4>密码生成</h4>
+                    <p class="text-muted">
+                        智能密码生成器，创建强密码，
+                        支持自定义规则，提升账户安全性。
+                    </p>
+                </div>
+            </div>
+            
+            <div class="col-md-4 mb-4">
+                <div class="card feature-card">
+                    <div class="feature-icon bg-danger mx-auto">
+                        <i class="fas fa-history"></i>
+                    </div>
+                    <h4>操作审计</h4>
+                    <p class="text-muted">
+                        完整的操作日志记录，追踪每一次访问，
+                        确保数据安全可追溯。
+                    </p>
+                </div>
+            </div>
+            
+            <div class="col-md-4 mb-4">
+                <div class="card feature-card">
+                    <div class="feature-icon bg-secondary mx-auto">
+                        <i class="fas fa-mobile-alt"></i>
+                    </div>
+                    <h4>多端同步</h4>
+                    <p class="text-muted">
+                        支持Web、移动端访问，数据实时同步，
+                        随时随地安全管理您的密码。
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 安全保障 -->
+<section class="security-section">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-md-6">
+                <h2>企业级安全保障</h2>
+                <p class="text-muted mb-4">
+                    我们采用多层安全防护机制，确保您的数据安全无忧
+                </p>
+                
+                <div class="security-item">
+                    <div class="security-icon bg-primary">
+                        <i class="fas fa-lock"></i>
+                    </div>
+                    <div>
+                        <h5>端到端加密</h5>
+                        <p class="text-muted mb-0">
+                            数据在传输和存储过程中全程加密，确保隐私安全
+                        </p>
+                    </div>
+                </div>
+                
+                <div class="security-item">
+                    <div class="security-icon bg-success">
+                        <i class="fas fa-server"></i>
+                    </div>
+                    <div>
+                        <h5>安全基础设施</h5>
+                        <p class="text-muted mb-0">
+                            基于云端安全架构，99.9%可用性保障
+                        </p>
+                    </div>
+                </div>
+                
+                <div class="security-item">
+                    <div class="security-icon bg-info">
+                        <i class="fas fa-eye"></i>
+                    </div>
+                    <div>
+                        <h5>零知识架构</h5>
+                        <p class="text-muted mb-0">
+                            我们无法查看您的密码，只有您拥有解密密钥
+                        </p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-6 text-center">
+                <i class="fas fa-shield-alt fa-10x text-primary opacity-25"></i>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 行动号召 -->
+<section class="cta-section">
+    <div class="container">
+        <h2>开始保护您的数字生活</h2>
+        <p class="mb-4">
+            立即注册，体验专业的密码管理服务
+        </p>
+        <a href="/auth/register" class="btn btn-light btn-lg hero-btn">
+            <i class="fas fa-rocket"></i> 免费开始使用
+        </a>
+    </div>
+</section>
+{/block}
+
+{block name="js"}
+<script>
+$(document).ready(function() {
+    // 添加滚动动画效果
+    $(window).scroll(function() {
+        $('.feature-card').each(function() {
+            var elementTop = $(this).offset().top;
+            var elementBottom = elementTop + $(this).outerHeight();
+            var viewportTop = $(window).scrollTop();
+            var viewportBottom = viewportTop + $(window).height();
+            
+            if (elementBottom > viewportTop && elementTop < viewportBottom) {
+                $(this).addClass('animate__animated animate__fadeInUp');
+            }
+        });
+    });
+});
+</script>
+{/block}

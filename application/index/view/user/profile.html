@@ -1,0 +1,438 @@
+{extend name="layout/base" /}
+
+{block name="title"}个人资料 - 多用户密码管理系统{/block}
+
+{block name="css"}
+<style>
+    .profile-container {
+        max-width: 900px;
+        margin: 30px auto;
+    }
+    .profile-card {
+        border: none;
+        border-radius: 10px;
+        box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
+        margin-bottom: 2rem;
+    }
+    .profile-header {
+        background: linear-gradient(135deg, #6f42c1, #5a32a3);
+        color: white;
+        border-radius: 10px 10px 0 0;
+        padding: 2rem;
+        text-align: center;
+    }
+    .avatar-container {
+        position: relative;
+        display: inline-block;
+        margin-bottom: 1rem;
+    }
+    .avatar {
+        width: 120px;
+        height: 120px;
+        border-radius: 50%;
+        border: 4px solid white;
+        object-fit: cover;
+    }
+    .avatar-upload {
+        position: absolute;
+        bottom: 0;
+        right: 0;
+        background-color: #007bff;
+        color: white;
+        border: 2px solid white;
+        border-radius: 50%;
+        width: 40px;
+        height: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+    .avatar-upload:hover {
+        background-color: #0056b3;
+        transform: scale(1.1);
+    }
+    .auth-status {
+        display: flex;
+        justify-content: center;
+        gap: 1rem;
+        margin-top: 1rem;
+    }
+    .auth-badge {
+        padding: 0.5rem 1rem;
+        border-radius: 20px;
+        font-size: 0.875rem;
+        font-weight: 600;
+    }
+    .auth-verified {
+        background-color: #d4edda;
+        color: #155724;
+        border: 1px solid #c3e6cb;
+    }
+    .auth-unverified {
+        background-color: #f8d7da;
+        color: #721c24;
+        border: 1px solid #f5c6cb;
+    }
+    .info-section {
+        padding: 2rem;
+    }
+    .info-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 1rem 0;
+        border-bottom: 1px solid #e9ecef;
+    }
+    .info-item:last-child {
+        border-bottom: none;
+    }
+    .info-label {
+        font-weight: 600;
+        color: #495057;
+    }
+    .info-value {
+        color: #6c757d;
+    }
+    .action-btn {
+        margin-left: 1rem;
+    }
+    .security-section {
+        background-color: #f8f9fa;
+        border-radius: 8px;
+        padding: 1.5rem;
+        margin-top: 2rem;
+    }
+    .security-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 1rem 0;
+        border-bottom: 1px solid #dee2e6;
+    }
+    .security-item:last-child {
+        border-bottom: none;
+    }
+</style>
+{/block}
+
+{block name="content"}
+<div class="profile-container">
+    <!-- 用户基本信息 -->
+    <div class="card profile-card">
+        <div class="profile-header">
+            <div class="avatar-container">
+                <img src="{$user.avatar_url|default='/static/images/default-avatar.png'}" 
+                     alt="用户头像" class="avatar" id="avatarImage">
+                <div class="avatar-upload" id="avatarUpload" title="更换头像">
+                    <i class="fas fa-camera"></i>
+                </div>
+                <input type="file" id="avatarInput" accept="image/*" style="display: none;">
+            </div>
+            <h4>{$user.username}</h4>
+            <p class="mb-0">{$user.email}</p>
+            
+            <!-- 认证状态 -->
+            <div class="auth-status">
+                {if condition="$user.is_real_name_verified"}
+                <span class="auth-badge auth-verified">
+                    <i class="fas fa-check"></i> 已实名认证
+                </span>
+                {else /}
+                <span class="auth-badge auth-unverified">
+                    <i class="fas fa-times"></i> 未实名认证
+                </span>
+                {/if}
+                
+                {if condition="$user.is_face_verified"}
+                <span class="auth-badge auth-verified">
+                    <i class="fas fa-check"></i> 已人脸认证
+                </span>
+                {else /}
+                <span class="auth-badge auth-unverified">
+                    <i class="fas fa-times"></i> 未人脸认证
+                </span>
+                {/if}
+            </div>
+        </div>
+        
+        <div class="info-section">
+            <h5><i class="fas fa-user"></i> 基本信息</h5>
+            
+            <div class="info-item">
+                <div>
+                    <div class="info-label">用户名</div>
+                    <div class="info-value">{$user.username}</div>
+                </div>
+            </div>
+            
+            <div class="info-item">
+                <div>
+                    <div class="info-label">邮箱地址</div>
+                    <div class="info-value">{$user.email}</div>
+                </div>
+                <button class="btn btn-outline-primary btn-sm action-btn" data-toggle="modal" data-target="#editEmailModal">
+                    <i class="fas fa-edit"></i> 修改
+                </button>
+            </div>
+            
+            <div class="info-item">
+                <div>
+                    <div class="info-label">真实姓名</div>
+                    <div class="info-value">
+                        {if condition="$user.real_name"}
+                            {$user.real_name}
+                        {else /}
+                            <span class="text-muted">未设置</span>
+                        {/if}
+                    </div>
+                </div>
+                {if condition="!$user.is_real_name_verified"}
+                <a href="/user/realname-auth" class="btn btn-outline-success btn-sm action-btn">
+                    <i class="fas fa-id-card"></i> 实名认证
+                </a>
+                {/if}
+            </div>
+            
+            <div class="info-item">
+                <div>
+                    <div class="info-label">身份证号</div>
+                    <div class="info-value">
+                        {if condition="$user.id_card_number"}
+                            {$user.id_card_number|substr=0,6}******{$user.id_card_number|substr=-4}
+                        {else /}
+                            <span class="text-muted">未设置</span>
+                        {/if}
+                    </div>
+                </div>
+            </div>
+            
+            <div class="info-item">
+                <div>
+                    <div class="info-label">注册时间</div>
+                    <div class="info-value">{$user.created_at}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 安全设置 -->
+    <div class="card profile-card">
+        <div class="info-section">
+            <h5><i class="fas fa-shield-alt"></i> 安全设置</h5>
+            
+            <div class="security-section">
+                <div class="security-item">
+                    <div>
+                        <div class="info-label">实名认证</div>
+                        <div class="info-value">
+                            {if condition="$user.is_real_name_verified"}
+                                <span class="text-success">已完成</span>
+                            {else /}
+                                <span class="text-danger">未完成</span>
+                            {/if}
+                        </div>
+                    </div>
+                    {if condition="!$user.is_real_name_verified"}
+                    <a href="/user/realname-auth" class="btn btn-success btn-sm">
+                        <i class="fas fa-id-card"></i> 立即认证
+                    </a>
+                    {/if}
+                </div>
+                
+                <div class="security-item">
+                    <div>
+                        <div class="info-label">人脸认证</div>
+                        <div class="info-value">
+                            {if condition="$user.is_face_verified"}
+                                <span class="text-success">已完成</span>
+                            {else /}
+                                <span class="text-danger">未完成</span>
+                            {/if}
+                        </div>
+                    </div>
+                    {if condition="$user.is_real_name_verified && !$user.is_face_verified"}
+                    <a href="/user/face-auth" class="btn btn-info btn-sm">
+                        <i class="fas fa-user-check"></i> 立即认证
+                    </a>
+                    {elseif condition="!$user.is_real_name_verified" /}
+                    <button class="btn btn-secondary btn-sm" disabled title="请先完成实名认证">
+                        <i class="fas fa-lock"></i> 需要实名认证
+                    </button>
+                    {/if}
+                </div>
+                
+                <div class="security-item">
+                    <div>
+                        <div class="info-label">登录密码</div>
+                        <div class="info-value">已设置</div>
+                    </div>
+                    <button class="btn btn-outline-warning btn-sm" data-toggle="modal" data-target="#changePasswordModal">
+                        <i class="fas fa-key"></i> 修改密码
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 修改邮箱模态框 -->
+<div class="modal fade" id="editEmailModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">修改邮箱地址</h5>
+                <button type="button" class="close" data-dismiss="modal">
+                    <span>&times;</span>
+                </button>
+            </div>
+            <form id="editEmailForm" action="/user/profile" method="post">
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label for="new_email">新邮箱地址</label>
+                        <input type="email" class="form-control" id="new_email" name="email" 
+                               placeholder="请输入新的邮箱地址" required>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">取消</button>
+                    <button type="submit" class="btn btn-primary">保存修改</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- 修改密码模态框 -->
+<div class="modal fade" id="changePasswordModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">修改登录密码</h5>
+                <button type="button" class="close" data-dismiss="modal">
+                    <span>&times;</span>
+                </button>
+            </div>
+            <form id="changePasswordForm">
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label for="current_password">当前密码</label>
+                        <input type="password" class="form-control" id="current_password" 
+                               placeholder="请输入当前密码" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="new_password">新密码</label>
+                        <input type="password" class="form-control" id="new_password" 
+                               placeholder="请输入新密码（至少6个字符）" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="confirm_password">确认新密码</label>
+                        <input type="password" class="form-control" id="confirm_password" 
+                               placeholder="请再次输入新密码" required>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">取消</button>
+                    <button type="submit" class="btn btn-warning">修改密码</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{/block}
+
+{block name="js"}
+<script>
+$(document).ready(function() {
+    // 头像上传
+    $('#avatarUpload').on('click', function() {
+        $('#avatarInput').click();
+    });
+    
+    $('#avatarInput').on('change', function(e) {
+        handleAvatarUpload(e.target.files[0]);
+    });
+    
+    // 修改邮箱表单提交
+    $('#editEmailForm').on('submit', function(e) {
+        e.preventDefault();
+        
+        var formData = $(this).serialize();
+        
+        $.post($(this).attr('action'), formData)
+            .done(function(response) {
+                if (response.code === 1) {
+                    alert('邮箱修改成功');
+                    location.reload();
+                } else {
+                    alert('修改失败：' + response.msg);
+                }
+            })
+            .fail(function() {
+                alert('请求失败，请重试');
+            });
+    });
+    
+    // 修改密码表单提交
+    $('#changePasswordForm').on('submit', function(e) {
+        e.preventDefault();
+        
+        var currentPassword = $('#current_password').val();
+        var newPassword = $('#new_password').val();
+        var confirmPassword = $('#confirm_password').val();
+        
+        if (newPassword !== confirmPassword) {
+            alert('两次输入的新密码不一致');
+            return;
+        }
+        
+        if (newPassword.length < 6) {
+            alert('新密码长度至少6个字符');
+            return;
+        }
+        
+        // 这里应该调用修改密码的API
+        alert('密码修改功能待实现');
+    });
+});
+
+function handleAvatarUpload(file) {
+    if (!file) return;
+    
+    // 验证文件类型
+    if (!file.type.match('image.*')) {
+        alert('请选择图片文件');
+        return;
+    }
+    
+    // 验证文件大小 (2MB)
+    if (file.size > 2 * 1024 * 1024) {
+        alert('文件大小不能超过2MB');
+        return;
+    }
+    
+    var reader = new FileReader();
+    reader.onload = function(e) {
+        var base64 = e.target.result.split(',')[1];
+        
+        // 上传头像
+        $.post('/user/upload-avatar', {
+            avatar_image: base64
+        })
+        .done(function(response) {
+            if (response.success) {
+                $('#avatarImage').attr('src', e.target.result);
+                alert('头像上传成功');
+            } else {
+                alert('上传失败：' + response.message);
+            }
+        })
+        .fail(function() {
+            alert('上传失败，请重试');
+        });
+    };
+    reader.readAsDataURL(file);
+}
+</script>
+{/block}

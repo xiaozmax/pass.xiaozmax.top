@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>密码管理 - 分组权限设置</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <style>
+        .permission-card {
+            border: 2px solid #e9ecef;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        .permission-card:hover {
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            transform: translateY(-2px);
+        }
+        .permission-card.active {
+            border-color: #007bff;
+            box-shadow: 0 0 0 0.2rem rgba(0,123,255,.25);
+        }
+        .permission-card.level-1 { border-left: 4px solid #28a745; }
+        .permission-card.level-2 { border-left: 4px solid #ffc107; }
+        .permission-card.level-3 { border-left: 4px solid #dc3545; }
+        
+        .user-permission-item {
+            border: 1px solid #e9ecef;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            transition: all 0.2s;
+        }
+        .user-permission-item:hover {
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        
+        .permission-badge {
+            font-size: 0.8em;
+            padding: 4px 8px;
+        }
+        
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, #007bff, #0056b3);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 16px;
+        }
+        
+        .requirement-item {
+            padding: 5px 0;
+            border-bottom: 1px solid #f8f9fa;
+        }
+        .requirement-item:last-child {
+            border-bottom: none;
+        }
+        
+        .settings-section {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body class="bg-light">
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container">
+            <a class="navbar-brand" href="{:url('index/index')}">
+                <i class="fa fa-shield"></i> 密码管理器
+            </a>
+            <div class="navbar-nav ml-auto">
+                <a class="nav-link" href="{:url('entry/index')}">密码条目</a>
+                <a class="nav-link" href="{:url('group/index')}">分组管理</a>
+                <a class="nav-link" href="{:url('user/profile')}">个人资料</a>
+                <a class="nav-link" href="{:url('auth/logout')}">退出登录</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        <!-- 页面标题 -->
+        <div class="row mb-4">
+            <div class="col-md-12">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h2><i class="fa fa-cogs text-primary"></i> 分组权限设置</h2>
+                        <p class="text-muted mb-0">为分组 "{$group.name}" 配置访问权限和安全级别</p>
+                    </div>
+                    <div>
+                        <a href="{:url('group/view', ['id' => $group.id])}" class="btn btn-outline-primary">
+                            <i class="fa fa-eye"></i> 查看分组
+                        </a>
+                        <a href="{:url('group/authorize', ['id' => $group.id])}" class="btn btn-outline-success ml-2">
+                            <i class="fa fa-users"></i> 用户授权
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 分组基本信息 -->
+        <div class="row mb-4">
+            <div class="col-md-12">
+                <div class="card">
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-8">
+                                <h5 class="card-title">{$group.name}</h5>
+                                <p class="card-text text-muted">
+                                    {if $group.description}
+                                    {$group.description}
+                                    {else}
+                                    暂无描述
+                                    {/if}
+                                </p>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="row text-center">
+                                    <div class="col-6">
+                                        <h4 class="text-primary mb-0">{$group.entry_count}</h4>
+                                        <small class="text-muted">密码条目</small>
+                                    </div>
+                                    <div class="col-6">
+                                        <h4 class="text-success mb-0">{$group.authorized_user_count}</h4>
+                                        <small class="text-muted">授权用户</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>        
+<!-- 默认权限级别设置 -->
+        <div class="row mb-4">
+            <div class="col-md-12">
+                <div class="settings-section">
+                    <h5 class="mb-3"><i class="fa fa-sliders text-primary"></i> 默认权限级别设置</h5>
+                    <p class="text-muted mb-4">选择当您授权新用户访问此分组时的默认权限级别。您可以随时为特定用户调整权限。</p>
+                    
+                    <form id="defaultPermissionForm">
+                        <div class="row">
+                            {volist name="permissionDetails" id="detail" key="level"}
+                            <div class="col-md-4 mb-3">
+                                <div class="permission-card level-{$detail.level} {if $level == $group.permission_level}active{/if}" 
+                                     data-level="{$level}">
+                                    <div class="card-body text-center">
+                                        <i class="fa {$detail.icon} fa-2x text-{$detail.color} mb-3"></i>
+                                        <h6 class="card-title">{$detail.name}</h6>
+                                        <p class="card-text small text-muted mb-3">{$detail.description}</p>
+                                        <span class="badge badge-{$detail.color}">安全级别 {$detail.level}</span>
+                                        
+                                        <div class="mt-3">
+                                            <h6 class="small text-muted mb-2">访问要求：</h6>
+                                            {volist name="detail.requirements" id="req"}
+                                            <div class="requirement-item small">
+                                                <i class="fa fa-check text-{$detail.color}"></i> {$req}
+                                            </div>
+                                            {/volist}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            {/volist}
+                        </div>
+                        
+                        <input type="hidden" id="selectedLevel" value="{$group.permission_level}">
+                        <input type="hidden" id="groupId" value="{$group.id}">
+                        
+                        <div class="text-center mt-3">
+                            <button type="submit" class="btn btn-primary btn-lg" id="saveDefaultBtn">
+                                <i class="fa fa-save"></i> 保存默认权限设置
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- 用户权限管理 -->
+        <div class="row mb-4">
+            <div class="col-md-12">
+                <div class="card">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0"><i class="fa fa-users text-primary"></i> 用户权限管理</h5>
+                        <div>
+                            <span class="badge badge-info">{count($authorizedUsers)} 个已授权用户</span>
+                            <button class="btn btn-sm btn-success ml-2" data-toggle="modal" data-target="#batchPermissionModal">
+                                <i class="fa fa-plus"></i> 批量设置
+                            </button>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        {if !empty($authorizedUsers)}
+                        <div class="row">
+                            {volist name="authorizedUsers" id="authUser"}
+                            <div class="col-md-6 mb-3">
+                                <div class="user-permission-item p-3">
+                                    <div class="d-flex align-items-center">
+                                        <div class="user-avatar mr-3">
+                                            {$authUser.user.username|substr=0,1|upper}
+                                        </div>
+                                        <div class="flex-grow-1">
+                                            <h6 class="mb-1">{$authUser.user.username}
+                                                {if $authUser.user.is_real_name_verified}
+                                                <i class="fa fa-check-circle text-success" title="已实名认证"></i>
+                                                {/if}
+                                            </h6>
+                                            <small class="text-muted d-block">{$authUser.user.email}</small>
+                                            {if $authUser.user.real_name}
+                                            <small class="text-muted d-block">{$authUser.user.real_name}</small>
+                                            {/if}
+                                            <small class="text-muted">授权时间: {$authUser.granted_at|date='Y-m-d H:i'}</small>
+                                        </div>
+                                        <div class="text-right">
+                                            <select class="form-control form-control-sm mb-2 user-permission-select" 
+                                                    data-user-id="{$authUser.user_id}" 
+                                                    data-group-id="{$group.id}"
+                                                    style="width: 120px;">
+                                                {volist name="permissionLevels" id="level" key="value"}
+                                                <option value="{$value}" {if $value == $authUser.permission_level}selected{/if}>
+                                                    {$level|substr=0,4}
+                                                </option>
+                                                {/volist}
+                                            </select>
+                                            <button class="btn btn-sm btn-outline-danger revoke-user-btn" 
+                                                    data-user-id="{$authUser.user_id}" 
+                                                    data-username="{$authUser.user.username}"
+                                                    data-group-id="{$group.id}">
+                                                <i class="fa fa-times"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            {/volist}
+                        </div>
+                        {else}
+                        <div class="text-center text-muted py-5">
+                            <i class="fa fa-users fa-4x mb-3"></i>
+                            <h5>暂无授权用户</h5>
+                            <p>前往 <a href="{:url('group/authorize', ['id' => $group.id])}" class="text-primary">用户授权</a> 页面添加用户</p>
+                        </div>
+                        {/if}
+                    </div>
+                </div>
+            </div>
+        </div>   
+     <!-- 权限级别对比表 -->
+        <div class="row mb-4">
+            <div class="col-md-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0"><i class="fa fa-table text-info"></i> 权限级别对比</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-bordered table-hover">
+                                <thead class="thead-light">
+                                    <tr>
+                                        <th>权限级别</th>
+                                        <th>安全等级</th>
+                                        <th>访问要求</th>
+                                        <th>适用场景</th>
+                                        <th>当前用户数</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {volist name="permissionDetails" id="detail" key="level"}
+                                    <tr class="{if $level == $group.permission_level}table-primary{/if}">
+                                        <td>
+                                            <i class="fa {$detail.icon} text-{$detail.color}"></i>
+                                            <strong>{$detail.name}</strong>
+                                            {if $level == $group.permission_level}
+                                            <span class="badge badge-primary ml-2">默认</span>
+                                            {/if}
+                                        </td>
+                                        <td>
+                                            <span class="badge badge-{$detail.color}">级别 {$detail.level}</span>
+                                        </td>
+                                        <td>
+                                            <ul class="list-unstyled mb-0">
+                                                {volist name="detail.requirements" id="req"}
+                                                <li><i class="fa fa-check text-{$detail.color}"></i> {$req}</li>
+                                                {/volist}
+                                            </ul>
+                                        </td>
+                                        <td class="small">
+                                            {switch name="level"}
+                                            {case value="login_view"}一般信息共享，团队协作{/case}
+                                            {case value="verify_view"}重要信息共享，需要验证{/case}
+                                            {case value="realname_view"}机密信息共享，最高安全{/case}
+                                            {/switch}
+                                        </td>
+                                        <td>
+                                            <span class="badge badge-secondary">
+                                                {php}
+                                                $count = 0;
+                                                foreach($authorizedUsers as $user) {
+                                                    if($user['permission_level'] == $level) $count++;
+                                                }
+                                                echo $count;
+                                                {/php}
+                                            </span>
+                                        </td>
+                                    </tr>
+                                    {/volist}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 返回按钮 -->
+        <div class="row">
+            <div class="col-md-12 text-center">
+                <a href="{:url('group/index')}" class="btn btn-secondary">
+                    <i class="fa fa-arrow-left"></i> 返回分组列表
+                </a>
+                <a href="{:url('group/view', ['id' => $group.id])}" class="btn btn-primary ml-2">
+                    <i class="fa fa-eye"></i> 查看分组内容
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- 批量权限设置模态框 -->
+    <div class="modal fade" id="batchPermissionModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="fa fa-users"></i> 批量设置用户权限</h5>
+                    <button type="button" class="close" data-dismiss="modal">
+                        <span>&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <form id="batchPermissionForm">
+                        <div class="form-group">
+                            <label>选择用户</label>
+                            <div style="max-height: 200px; overflow-y: auto; border: 1px solid #ddd; padding: 10px;">
+                                {volist name="authorizedUsers" id="authUser"}
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" 
+                                           value="{$authUser.user_id}" id="user_{$authUser.user_id}">
+                                    <label class="form-check-label" for="user_{$authUser.user_id}">
+                                        {$authUser.user.username} ({$authUser.user.email})
+                                    </label>
+                                </div>
+                                {/volist}
+                            </div>
+                            <small class="form-text text-muted">选择要批量设置权限的用户</small>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="batchPermissionLevel">权限级别</label>
+                            <select class="form-control" id="batchPermissionLevel" required>
+                                <option value="">请选择权限级别</option>
+                                {volist name="permissionLevels" id="level" key="value"}
+                                <option value="{$value}">{$level}</option>
+                                {/volist}
+                            </select>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">取消</button>
+                    <button type="button" class="btn btn-primary" id="batchSetBtn">
+                        <i class="fa fa-save"></i> 批量设置
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>  
+  <script src="https://cdn.jsdelivr.net/npm/jquery@3.6.0/dist/jquery.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        $(document).ready(function() {
+            // 权限级别卡片选择
+            $('.permission-card').on('click', function() {
+                $('.permission-card').removeClass('active');
+                $(this).addClass('active');
+                $('#selectedLevel').val($(this).data('level'));
+            });
+            
+            // 保存默认权限设置
+            $('#defaultPermissionForm').on('submit', function(e) {
+                e.preventDefault();
+                
+                const selectedLevel = $('#selectedLevel').val();
+                const groupId = $('#groupId').val();
+                
+                if (!selectedLevel) {
+                    showMessage('请选择权限级别', 'warning');
+                    return;
+                }
+                
+                $.ajax({
+                    url: '{:url("group/updatePermissionLevel")}',
+                    type: 'POST',
+                    data: {
+                        group_id: groupId,
+                        permission_level: selectedLevel
+                    },
+                    dataType: 'json',
+                    success: function(response) {
+                        if (response.code === 1) {
+                            showMessage('默认权限级别设置成功', 'success');
+                        } else {
+                            showMessage('设置失败: ' + response.msg, 'danger');
+                        }
+                    },
+                    error: function() {
+                        showMessage('设置请求失败，请重试', 'danger');
+                    }
+                });
+            });
+            
+            // 修改单个用户权限
+            $('.user-permission-select').on('change', function() {
+                const userId = $(this).data('user-id');
+                const groupId = $(this).data('group-id');
+                const newPermission = $(this).val();
+                
+                $.ajax({
+                    url: '{:url("group/grantAccess")}',
+                    type: 'POST',
+                    data: {
+                        group_id: groupId,
+                        user_id: userId,
+                        permission_level: newPermission
+                    },
+                    dataType: 'json',
+                    success: function(response) {
+                        if (response.code === 1) {
+                            showMessage('用户权限修改成功', 'success');
+                            setTimeout(function() {
+                                location.reload();
+                            }, 1500);
+                        } else {
+                            showMessage('权限修改失败: ' + response.msg, 'danger');
+                        }
+                    },
+                    error: function() {
+                        showMessage('权限修改请求失败，请重试', 'danger');
+                    }
+                });
+            });
+            
+            // 撤销用户权限
+            $('.revoke-user-btn').on('click', function() {
+                const userId = $(this).data('user-id');
+                const userName = $(this).data('username');
+                const groupId = $(this).data('group-id');
+                
+                if (confirm(`确定要撤销用户 "${userName}" 的访问权限吗？`)) {
+                    $.ajax({
+                        url: '{:url("group/revokeAccess")}',
+                        type: 'POST',
+                        data: {
+                            group_id: groupId,
+                            user_id: userId
+                        },
+                        dataType: 'json',
+                        success: function(response) {
+                            if (response.code === 1) {
+                                showMessage('权限撤销成功', 'success');
+                                setTimeout(function() {
+                                    location.reload();
+                                }, 1500);
+                            } else {
+                                showMessage('权限撤销失败: ' + response.msg, 'danger');
+                            }
+                        },
+                        error: function() {
+                            showMessage('权限撤销请求失败，请重试', 'danger');
+                        }
+                    });
+                }
+            });
+            
+            // 批量设置权限
+            $('#batchSetBtn').on('click', function() {
+                const selectedUsers = [];
+                $('#batchPermissionModal input[type="checkbox"]:checked').each(function() {
+                    selectedUsers.push($(this).val());
+                });
+                
+                const permissionLevel = $('#batchPermissionLevel').val();
+                const groupId = $('#groupId').val();
+                
+                if (selectedUsers.length === 0) {
+                    showMessage('请选择要设置权限的用户', 'warning');
+                    return;
+                }
+                
+                if (!permissionLevel) {
+                    showMessage('请选择权限级别', 'warning');
+                    return;
+                }
+                
+                $.ajax({
+                    url: '{:url("group/batchSetPermissions")}',
+                    type: 'POST',
+                    data: {
+                        group_id: groupId,
+                        user_ids: selectedUsers,
+                        permission_level: permissionLevel
+                    },
+                    dataType: 'json',
+                    success: function(response) {
+                        if (response.code === 1) {
+                            showMessage('批量权限设置成功', 'success');
+                            $('#batchPermissionModal').modal('hide');
+                            setTimeout(function() {
+                                location.reload();
+                            }, 1500);
+                        } else {
+                            showMessage('批量设置失败: ' + response.msg, 'danger');
+                        }
+                    },
+                    error: function() {
+                        showMessage('批量设置请求失败，请重试', 'danger');
+                    }
+                });
+            });
+            
+            // 显示消息提示
+            function showMessage(message, type) {
+                const alertClass = `alert-${type}`;
+                const alertHtml = `
+                    <div class="alert ${alertClass} alert-dismissible fade show position-fixed" 
+                         style="top: 20px; right: 20px; z-index: 9999; min-width: 300px;" role="alert">
+                        ${message}
+                        <button type="button" class="close" data-dismiss="alert">
+                            <span>&times;</span>
+                        </button>
+                    </div>
+                `;
+                
+                // 移除现有的提示
+                $('.alert').remove();
+                
+                // 添加新提示
+                $('body').append(alertHtml);
+                
+                // 自动隐藏成功消息
+                if (type === 'success') {
+                    setTimeout(function() {
+                        $('.alert').fadeOut();
+                    }, 3000);
+                }
+            }
+        });
+    </script>
+</body>
+</html>

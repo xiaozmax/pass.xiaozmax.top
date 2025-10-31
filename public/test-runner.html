@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>前端功能测试 - 多用户密码管理系统</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" rel="stylesheet">
+    <!-- 响应式自定义样式 -->
+    <link href="/static/css/responsive.css" rel="stylesheet">
+    
+    <style>
+        .test-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+        
+        .test-header {
+            background: linear-gradient(135deg, #007bff, #0056b3);
+            color: white;
+            padding: 2rem;
+            border-radius: 12px;
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+        
+        .test-section {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+        }
+        
+        .test-controls {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+        
+        .test-results {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 1rem;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+            max-height: 400px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+        }
+        
+        .browser-info {
+            background: #e9ecef;
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+        }
+        
+        .test-category {
+            border-left: 4px solid #007bff;
+            padding-left: 1rem;
+            margin-bottom: 1rem;
+        }
+        
+        .demo-section {
+            border: 2px dashed #dee2e6;
+            border-radius: 8px;
+            padding: 1rem;
+            margin: 1rem 0;
+        }
+        
+        @media (max-width: 768px) {
+            .test-container {
+                padding: 1rem;
+            }
+            
+            .test-controls {
+                flex-direction: column;
+            }
+            
+            .test-controls .btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <!-- 测试头部 -->
+        <div class="test-header">
+            <h1><i class="fas fa-vial"></i> 前端功能测试</h1>
+            <p class="mb-0">多用户密码管理系统 - JavaScript功能和用户交互测试</p>
+        </div>
+        
+        <!-- 浏览器信息 -->
+        <div class="test-section">
+            <h5><i class="fas fa-info-circle"></i> 浏览器信息</h5>
+            <div class="browser-info" id="browserInfo">
+                正在获取浏览器信息...
+            </div>
+        </div>
+        
+        <!-- 测试控制 -->
+        <div class="test-section">
+            <h5><i class="fas fa-play-circle"></i> 测试控制</h5>
+            <div class="test-controls">
+                <button class="btn btn-primary" id="runAllTests">
+                    <i class="fas fa-play"></i> 运行所有测试
+                </button>
+                <button class="btn btn-info" id="runPasswordTests">
+                    <i class="fas fa-key"></i> 密码工具测试
+                </button>
+                <button class="btn btn-success" id="runFormTests">
+                    <i class="fas fa-check-square"></i> 表单验证测试
+                </button>
+                <button class="btn btn-warning" id="runUITests">
+                    <i class="fas fa-mouse-pointer"></i> UI交互测试
+                </button>
+                <button class="btn btn-dark" id="runCompatibilityTests">
+                    <i class="fas fa-globe"></i> 兼容性测试
+                </button>
+                <button class="btn btn-secondary" id="clearResults">
+                    <i class="fas fa-trash"></i> 清空结果
+                </button>
+            </div>
+        </div>
+        
+        <!-- 测试结果 -->
+        <div class="test-section">
+            <h5><i class="fas fa-chart-bar"></i> 测试结果</h5>
+            <div class="test-results" id="testResults">
+                点击上方按钮开始测试...
+            </div>
+        </div>
+        
+        <!-- 功能演示区域 -->
+        <div class="test-section">
+            <h5><i class="fas fa-desktop"></i> 功能演示</h5>
+            
+            <!-- 密码强度检测演示 -->
+            <div class="test-category">
+                <h6>密码强度检测演示</h6>
+                <div class="demo-section">
+                    <div class="form-group">
+                        <label for="demoPassword">输入密码查看强度:</label>
+                        <input type="password" class="form-control" id="demoPassword" 
+                               placeholder="输入密码进行强度检测">
+                    </div>
+                    <div id="demoPasswordStrength"></div>
+                </div>
+            </div>
+            
+            <!-- 表单验证演示 -->
+            <div class="test-category">
+                <h6>表单验证演示</h6>
+                <div class="demo-section">
+                    <form id="demoForm" data-validate="true">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="demoEmail">邮箱地址:</label>
+                                    <input type="email" class="form-control" id="demoEmail" 
+                                           data-validate="required|email" placeholder="输入邮箱地址">
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="demoUsername">用户名:</label>
+                                    <input type="text" class="form-control" id="demoUsername" 
+                                           data-validate="required|username" placeholder="输入用户名">
+                                </div>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-check"></i> 验证表单
+                        </button>
+                    </form>
+                </div>
+            </div>
+            
+            <!-- 响应式设计演示 -->
+            <div class="test-category">
+                <h6>响应式设计演示</h6>
+                <div class="demo-section">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="card">
+                                <div class="card-body">
+                                    <h6>桌面端显示</h6>
+                                    <p class="hide-mobile">这段文字在移动端会隐藏</p>
+                                    <p class="show-mobile">这段文字只在移动端显示</p>
+                                    <div class="btn-group-responsive">
+                                        <button class="btn btn-primary btn-sm">按钮1</button>
+                                        <button class="btn btn-secondary btn-sm">按钮2</button>
+                                        <button class="btn btn-info btn-sm">按钮3</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="card">
+                                <div class="card-body">
+                                    <h6>当前视口信息</h6>
+                                    <p>宽度: <span id="viewportWidth">-</span>px</p>
+                                    <p>高度: <span id="viewportHeight">-</span>px</p>
+                                    <p>设备类型: <span id="deviceType">-</span></p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- AJAX功能演示 -->
+            <div class="test-category">
+                <h6>AJAX功能演示</h6>
+                <div class="demo-section">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <button class="btn btn-info" id="demoAjaxSuccess">
+                                <i class="fas fa-check"></i> 模拟成功请求
+                            </button>
+                            <button class="btn btn-warning" id="demoAjaxError">
+                                <i class="fas fa-exclamation"></i> 模拟错误请求
+                            </button>
+                        </div>
+                        <div class="col-md-6">
+                            <button class="btn btn-primary" id="demoShowLoading">
+                                <i class="fas fa-spinner"></i> 显示加载状态
+                            </button>
+                            <button class="btn btn-success" id="demoShowMessage">
+                                <i class="fas fa-comment"></i> 显示消息提示
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 跨浏览器兼容性信息 -->
+        <div class="test-section">
+            <h5><i class="fas fa-globe"></i> 跨浏览器兼容性</h5>
+            <div class="row">
+                <div class="col-md-4">
+                    <h6>支持的浏览器</h6>
+                    <ul class="list-unstyled">
+                        <li><i class="fab fa-chrome text-success"></i> Chrome 60+</li>
+                        <li><i class="fab fa-firefox text-success"></i> Firefox 55+</li>
+                        <li><i class="fab fa-safari text-success"></i> Safari 12+</li>
+                        <li><i class="fab fa-edge text-success"></i> Edge 79+</li>
+                    </ul>
+                </div>
+                <div class="col-md-4">
+                    <h6>功能检测</h6>
+                    <ul class="list-unstyled" id="featureSupport">
+                        <li>正在检测功能支持...</li>
+                    </ul>
+                </div>
+                <div class="col-md-4">
+                    <h6>性能指标</h6>
+                    <ul class="list-unstyled" id="performanceMetrics">
+                        <li>正在收集性能数据...</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- JavaScript -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- 应用核心JavaScript -->
+    <script src="/static/js/app.js"></script>
+    <script src="/static/js/form-validation.js"></script>
+    <script src="/static/js/password-utils.js"></script>
+    
+    <!-- 测试框架和测试文件 -->
+    <script src="/static/js/tests/test-runner.js"></script>
+    <script src="/static/js/tests/test-execution.js"></script>
+    <script src="/static/js/tests/password-utils.test.js"></script>
+    <script src="/static/js/tests/form-validation.test.js"></script>
+    <script src="/static/js/tests/ui-interactions.test.js"></script>
+    <script src="/static/js/tests/cross-browser-compatibility.test.js"></script>
+    <script src="/static/js/tests/integration.test.js"></script>
+    
+    <script>
+        $(document).ready(function() {
+            // 初始化页面
+            initializePage();
+            
+            // 绑定测试按钮事件
+            $('#runAllTests').on('click', runAllTests);
+            $('#runPasswordTests').on('click', runPasswordTests);
+            $('#runFormTests').on('click', runFormTests);
+            $('#runUITests').on('click', runUITests);
+            $('#runCompatibilityTests').on('click', runCompatibilityTests);
+            $('#clearResults').on('click', clearResults);
+            
+            // 绑定演示功能
+            initializeDemoFunctions();
+            
+            // 更新视口信息
+            updateViewportInfo();
+            $(window).on('resize', updateViewportInfo);
+        });
+        
+        // 初始化页面
+        function initializePage() {
+            // 使用增强的浏览器检测
+            if (window.BrowserDetector) {
+                const browserInfo = BrowserDetector.detect();
+                const browserInfoHtml = `
+                    <strong>浏览器:</strong> ${browserInfo.name} ${browserInfo.version}<br>
+                    <strong>平台:</strong> ${browserInfo.platform}<br>
+                    <strong>语言:</strong> ${browserInfo.language}<br>
+                    <strong>移动设备:</strong> ${browserInfo.isMobile ? '是' : '否'}<br>
+                    <strong>触摸支持:</strong> ${browserInfo.isTouch ? '是' : '否'}<br>
+                    <strong>在线状态:</strong> ${navigator.onLine ? '在线' : '离线'}<br>
+                    <strong>视口:</strong> ${window.innerWidth}x${window.innerHeight}<br>
+                    <strong>屏幕:</strong> ${screen.width}x${screen.height}<br>
+                    <strong>颜色深度:</strong> ${screen.colorDepth}位
+                `;
+                $('#browserInfo').html(browserInfoHtml);
+            } else {
+                // 回退到基本信息
+                const browserInfo = {
+                    userAgent: navigator.userAgent,
+                    language: navigator.language,
+                    platform: navigator.platform,
+                    cookieEnabled: navigator.cookieEnabled,
+                    onLine: navigator.onLine,
+                    viewport: `${window.innerWidth}x${window.innerHeight}`,
+                    screen: `${screen.width}x${screen.height}`,
+                    colorDepth: screen.colorDepth
+                };
+                
+                const browserInfoHtml = Object.entries(browserInfo)
+                    .map(([key, value]) => `<strong>${key}:</strong> ${value}`)
+                    .join('<br>');
+                
+                $('#browserInfo').html(browserInfoHtml);
+            }
+            
+            // 检测功能支持
+            checkFeatureSupport();
+            
+            // 收集性能指标
+            collectPerformanceMetrics();
+        }
+        
+        // 检测功能支持
+        function checkFeatureSupport() {
+            let features;
+            
+            if (window.FeatureDetector) {
+                features = FeatureDetector.checkAll();
+            } else {
+                // 回退到基本检测
+                features = {
+                    'localStorage': typeof Storage !== 'undefined',
+                    'sessionStorage': typeof sessionStorage !== 'undefined',
+                    'webgl': !!window.WebGLRenderingContext,
+                    'canvas': !!document.createElement('canvas').getContext,
+                    'geolocation': !!navigator.geolocation,
+                    'fileAPI': !!(window.File && window.FileReader && window.FileList && window.Blob),
+                    'dragDrop': 'draggable' in document.createElement('div'),
+                    'historyAPI': !!(window.history && history.pushState),
+                    'css3Transforms': 'transform' in document.createElement('div').style,
+                    'css3Transitions': 'transition' in document.createElement('div').style
+                };
+            }
+            
+            const featureHtml = Object.entries(features)
+                .map(([feature, supported]) => {
+                    const icon = supported ? 
+                        '<i class="fas fa-check text-success"></i>' : 
+                        '<i class="fas fa-times text-danger"></i>';
+                    const displayName = feature.replace(/([A-Z])/g, ' $1').replace(/^./, str => str.toUpperCase());
+                    return `<li>${icon} ${displayName}</li>`;
+                })
+                .join('');
+            
+            $('#featureSupport').html(featureHtml);
+        }
+        
+        // 收集性能指标
+        function collectPerformanceMetrics() {
+            if (window.PerformanceMonitor) {
+                const metrics = PerformanceMonitor.collect();
+                let metricsHtml = '';
+                
+                if (metrics.pageLoad) {
+                    metricsHtml += `
+                        <li><strong>DOM加载:</strong> ${metrics.pageLoad.domContentLoaded}ms</li>
+                        <li><strong>页面加载:</strong> ${metrics.pageLoad.loadComplete}ms</li>
+                        <li><strong>DNS查询:</strong> ${metrics.pageLoad.dnsLookup}ms</li>
+                        <li><strong>服务器响应:</strong> ${metrics.pageLoad.serverResponse}ms</li>
+                    `;
+                }
+                
+                if (metrics.memory) {
+                    const usedMB = (metrics.memory.used / 1024 / 1024).toFixed(2);
+                    const totalMB = (metrics.memory.total / 1024 / 1024).toFixed(2);
+                    metricsHtml += `
+                        <li><strong>内存使用:</strong> ${usedMB}MB / ${totalMB}MB</li>
+                    `;
+                }
+                
+                $('#performanceMetrics').html(metricsHtml || '<li>性能数据收集中...</li>');
+            } else if (window.performance && window.performance.timing) {
+                const timing = window.performance.timing;
+                const metrics = {
+                    'DOM加载时间': `${timing.domContentLoadedEventEnd - timing.navigationStart}ms`,
+                    '页面加载时间': `${timing.loadEventEnd - timing.navigationStart}ms`,
+                    'DNS查询时间': `${timing.domainLookupEnd - timing.domainLookupStart}ms`,
+                    'TCP连接时间': `${timing.connectEnd - timing.connectStart}ms`
+                };
+                
+                const metricsHtml = Object.entries(metrics)
+                    .map(([metric, value]) => `<li><strong>${metric}:</strong> ${value}</li>`)
+                    .join('');
+                
+                $('#performanceMetrics').html(metricsHtml);
+            } else {
+                $('#performanceMetrics').html('<li>性能API不支持</li>');
+            }
+        }
+        
+        // 更新视口信息
+        function updateViewportInfo() {
+            $('#viewportWidth').text(window.innerWidth);
+            $('#viewportHeight').text(window.innerHeight);
+            
+            let deviceType = 'Desktop';
+            if (window.innerWidth <= 576) {
+                deviceType = 'Mobile';
+            } else if (window.innerWidth <= 768) {
+                deviceType = 'Tablet';
+            }
+            $('#deviceType').text(deviceType);
+        }
+        
+        // 运行所有测试
+        async function runAllTests() {
+            clearResults();
+            
+            try {
+                if (window.testExecutor) {
+                    await testExecutor.runAllTests();
+                } else {
+                    await testRunner.run();
+                }
+            } catch (error) {
+                appendResult(`❌ 测试运行出错: ${error.message}\n`);
+            }
+        }
+        
+        // 运行密码工具测试
+        async function runPasswordTests() {
+            clearResults();
+            
+            try {
+                if (window.testExecutor) {
+                    await testExecutor.runTestsByType('密码');
+                } else {
+                    appendResult('🔑 开始运行密码工具测试...\n');
+                    appendResult('密码工具测试功能需要在实际测试框架中实现\n');
+                }
+            } catch (error) {
+                appendResult(`❌ 密码测试运行出错: ${error.message}\n`);
+            }
+        }
+        
+        // 运行表单验证测试
+        async function runFormTests() {
+            clearResults();
+            
+            try {
+                if (window.testExecutor) {
+                    await testExecutor.runTestsByType('表单');
+                } else {
+                    appendResult('📝 开始运行表单验证测试...\n');
+                    appendResult('表单验证测试功能需要在实际测试框架中实现\n');
+                }
+            } catch (error) {
+                appendResult(`❌ 表单测试运行出错: ${error.message}\n`);
+            }
+        }
+        
+        // 运行UI交互测试
+        async function runUITests() {
+            clearResults();
+            
+            try {
+                if (window.testExecutor) {
+                    await testExecutor.runTestsByType('UI');
+                } else {
+                    appendResult('🖱️ 开始运行UI交互测试...\n');
+                    appendResult('UI交互测试功能需要在实际测试框架中实现\n');
+                }
+            } catch (error) {
+                appendResult(`❌ UI测试运行出错: ${error.message}\n`);
+            }
+        }
+        
+        // 运行跨浏览器兼容性测试
+        async function runCompatibilityTests() {
+            clearResults();
+            
+            try {
+                if (window.testExecutor) {
+                    await testExecutor.runTestsByType('兼容性');
+                } else {
+                    appendResult('🌐 开始运行跨浏览器兼容性测试...\n');
+                    appendResult('跨浏览器兼容性测试功能需要在实际测试框架中实现\n');
+                }
+            } catch (error) {
+                appendResult(`❌ 兼容性测试运行出错: ${error.message}\n`);
+            }
+        }
+        
+        // 清空结果
+        function clearResults() {
+            $('#testResults').text('');
+        }
+        
+        // 添加结果
+        function appendResult(text) {
+            const $results = $('#testResults');
+            $results.text($results.text() + text);
+            $results.scrollTop($results[0].scrollHeight);
+        }
+        
+        // 重写console.log以显示在页面上
+        const originalConsoleLog = console.log;
+        const originalConsoleError = console.error;
+        const originalConsoleGroup = console.group;
+        const originalConsoleGroupEnd = console.groupEnd;
+        
+        console.log = function(...args) {
+            originalConsoleLog.apply(console, args);
+            appendResult(args.join(' ') + '\n');
+        };
+        
+        console.error = function(...args) {
+            originalConsoleError.apply(console, args);
+            appendResult(args.join(' ') + '\n');
+        };
+        
+        console.group = function(...args) {
+            originalConsoleGroup.apply(console, args);
+            appendResult('\n' + args.join(' ') + '\n');
+        };
+        
+        console.groupEnd = function() {
+            originalConsoleGroupEnd.apply(console);
+            appendResult('\n');
+        };
+        
+        // 初始化演示功能
+        function initializeDemoFunctions() {
+            // 密码强度演示
+            $('#demoPassword').passwordStrengthMeter({
+                container: '#demoPasswordStrength',
+                showText: true,
+                showProgress: true,
+                showFeedback: true,
+                showEntropy: true
+            });
+            
+            // 表单验证演示
+            $('#demoForm').formValidator();
+            $('#demoForm').on('submit', function(e) {
+                e.preventDefault();
+                PasswordManager.showMessage('表单验证通过！', 'success');
+            });
+            
+            // AJAX演示
+            $('#demoAjaxSuccess').on('click', function() {
+                PasswordManager.ajax({
+                    url: '/demo/success',
+                    success: function() {
+                        // 模拟成功响应
+                    },
+                    error: function() {
+                        // 这不会被调用，因为我们模拟成功
+                    }
+                });
+            });
+            
+            $('#demoAjaxError').on('click', function() {
+                // 模拟AJAX错误
+                $.ajax({
+                    url: '/nonexistent-endpoint',
+                    timeout: 1000
+                });
+            });
+            
+            $('#demoShowLoading').on('click', function() {
+                PasswordManager.showLoading('演示加载状态...');
+                setTimeout(() => {
+                    PasswordManager.hideLoading();
+                }, 2000);
+            });
+            
+            $('#demoShowMessage').on('click', function() {
+                PasswordManager.showMessage('这是一个演示消息！', 'info');
+            });
+        }
+    </script>
+</body>
+</html>

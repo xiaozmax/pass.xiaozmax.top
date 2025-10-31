@@ -1,0 +1,371 @@
+{extend name="layout/base" /}
+
+{block name="title"}实名认证 - 多用户密码管理系统{/block}
+
+{block name="css"}
+<style>
+    .auth-container {
+        max-width: 800px;
+        margin: 30px auto;
+    }
+    .auth-card {
+        border: none;
+        border-radius: 10px;
+        box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
+    }
+    .auth-header {
+        background: linear-gradient(135deg, #28a745, #20c997);
+        color: white;
+        border-radius: 10px 10px 0 0;
+        padding: 2rem;
+        text-align: center;
+    }
+    .auth-body {
+        padding: 2rem;
+    }
+    .upload-area {
+        border: 2px dashed #ced4da;
+        border-radius: 8px;
+        padding: 2rem;
+        text-align: center;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        margin-bottom: 1rem;
+    }
+    .upload-area:hover {
+        border-color: #007bff;
+        background-color: #f8f9fa;
+    }
+    .upload-area.dragover {
+        border-color: #007bff;
+        background-color: #e3f2fd;
+    }
+    .upload-preview {
+        max-width: 200px;
+        max-height: 150px;
+        margin: 1rem auto;
+        border-radius: 8px;
+    }
+    .step-indicator {
+        display: flex;
+        justify-content: center;
+        margin-bottom: 2rem;
+    }
+    .step {
+        display: flex;
+        align-items: center;
+        margin: 0 1rem;
+    }
+    .step-number {
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        background-color: #6c757d;
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-right: 0.5rem;
+        font-weight: bold;
+    }
+    .step.active .step-number {
+        background-color: #007bff;
+    }
+    .step.completed .step-number {
+        background-color: #28a745;
+    }
+    .security-tips {
+        background-color: #f8f9fa;
+        border-left: 4px solid #007bff;
+        padding: 1rem;
+        margin-bottom: 2rem;
+    }
+</style>
+{/block}
+
+{block name="content"}
+<div class="auth-container">
+    <!-- 步骤指示器 -->
+    <div class="step-indicator">
+        <div class="step active">
+            <div class="step-number">1</div>
+            <span>身份信息</span>
+        </div>
+        <div class="step">
+            <div class="step-number">2</div>
+            <span>上传证件</span>
+        </div>
+        <div class="step">
+            <div class="step-number">3</div>
+            <span>验证完成</span>
+        </div>
+    </div>
+
+    <div class="card auth-card">
+        <div class="auth-header">
+            <h3><i class="fas fa-id-card"></i> 实名认证</h3>
+            <p class="mb-0">为了保障您的账户安全，请完成实名认证</p>
+        </div>
+        <div class="auth-body">
+            <!-- 安全提示 -->
+            <div class="security-tips">
+                <h6><i class="fas fa-shield-alt"></i> 安全承诺</h6>
+                <ul class="mb-0">
+                    <li>您的身份信息将采用银行级加密技术保护</li>
+                    <li>我们严格遵守相关法律法规，不会泄露您的个人信息</li>
+                    <li>认证信息仅用于身份验证，不会用于其他用途</li>
+                </ul>
+            </div>
+
+            <form id="realNameAuthForm" action="/user/realname-auth" method="post">
+                <!-- 基本信息 -->
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label for="real_name">
+                                <i class="fas fa-user"></i> 真实姓名 <span class="text-danger">*</span>
+                            </label>
+                            <input type="text" class="form-control" id="real_name" name="real_name" 
+                                   placeholder="请输入身份证上的真实姓名" required>
+                            <small class="form-text text-muted">请确保与身份证上的姓名完全一致</small>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label for="id_card_number">
+                                <i class="fas fa-id-card"></i> 身份证号码 <span class="text-danger">*</span>
+                            </label>
+                            <input type="text" class="form-control" id="id_card_number" name="id_card_number" 
+                                   placeholder="请输入18位身份证号码" maxlength="18" required>
+                            <small class="form-text text-muted">请输入有效的18位身份证号码</small>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 身份证正面 -->
+                <div class="form-group">
+                    <label>
+                        <i class="fas fa-image"></i> 身份证正面照片 <span class="text-danger">*</span>
+                    </label>
+                    <div class="upload-area" id="frontUploadArea">
+                        <i class="fas fa-cloud-upload-alt fa-3x text-muted mb-3"></i>
+                        <p class="text-muted">点击或拖拽上传身份证正面照片</p>
+                        <p class="text-muted small">支持 JPG、PNG 格式，文件大小不超过 5MB</p>
+                        <input type="file" id="frontImageInput" accept="image/*" style="display: none;">
+                        <input type="hidden" id="id_card_front" name="id_card_front">
+                    </div>
+                    <img id="frontPreview" class="upload-preview" style="display: none;">
+                </div>
+
+                <!-- 身份证反面 -->
+                <div class="form-group">
+                    <label>
+                        <i class="fas fa-image"></i> 身份证反面照片 <span class="text-danger">*</span>
+                    </label>
+                    <div class="upload-area" id="backUploadArea">
+                        <i class="fas fa-cloud-upload-alt fa-3x text-muted mb-3"></i>
+                        <p class="text-muted">点击或拖拽上传身份证反面照片</p>
+                        <p class="text-muted small">支持 JPG、PNG 格式，文件大小不超过 5MB</p>
+                        <input type="file" id="backImageInput" accept="image/*" style="display: none;">
+                        <input type="hidden" id="id_card_back" name="id_card_back">
+                    </div>
+                    <img id="backPreview" class="upload-preview" style="display: none;">
+                </div>
+
+                <!-- 拍照提示 -->
+                <div class="alert alert-info">
+                    <h6><i class="fas fa-camera"></i> 拍照提示</h6>
+                    <ul class="mb-0">
+                        <li>请在光线充足的环境下拍摄</li>
+                        <li>确保身份证信息清晰可见，无反光</li>
+                        <li>身份证需完整出现在照片中</li>
+                        <li>请勿使用翻拍或截图的图片</li>
+                    </ul>
+                </div>
+
+                <div class="form-group">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="agree" required>
+                        <label class="form-check-label" for="agree">
+                            我已阅读并同意 <a href="#" data-toggle="modal" data-target="#privacyModal">《隐私政策》</a> 
+                            和 <a href="#" data-toggle="modal" data-target="#authAgreementModal">《实名认证协议》</a>
+                        </label>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-success btn-lg btn-block" id="submitBtn" disabled>
+                    <i class="fas fa-check"></i> 提交认证
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- 实名认证协议模态框 -->
+<div class="modal fade" id="authAgreementModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">实名认证协议</h5>
+                <button type="button" class="close" data-dismiss="modal">
+                    <span>&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <h6>1. 认证目的</h6>
+                <p>实名认证是为了验证用户身份的真实性，保障平台和用户的合法权益。</p>
+                
+                <h6>2. 信息使用</h6>
+                <p>您提供的身份信息仅用于身份验证，我们承诺不会将其用于其他商业目的。</p>
+                
+                <h6>3. 信息保护</h6>
+                <p>我们采用先进的加密技术和安全措施保护您的身份信息安全。</p>
+                
+                <h6>4. 法律责任</h6>
+                <p>如您提供虚假信息，将承担相应的法律责任。</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">关闭</button>
+            </div>
+        </div>
+    </div>
+</div>
+{/block}
+
+{block name="js"}
+<script>
+$(document).ready(function() {
+    // 文件上传处理
+    setupFileUpload('front');
+    setupFileUpload('back');
+    
+    // 表单验证
+    $('#realNameAuthForm input').on('input change', validateForm);
+    $('#agree').on('change', validateForm);
+    
+    // 身份证号码格式验证
+    $('#id_card_number').on('input', function() {
+        var value = $(this).val();
+        // 只允许数字和字母X
+        value = value.replace(/[^0-9Xx]/g, '');
+        $(this).val(value);
+        
+        if (value.length === 18) {
+            validateIdCard(value);
+        }
+    });
+    
+    // 姓名输入验证
+    $('#real_name').on('input', function() {
+        var value = $(this).val();
+        // 只允许中文字符
+        value = value.replace(/[^\u4e00-\u9fa5]/g, '');
+        $(this).val(value);
+    });
+});
+
+function setupFileUpload(type) {
+    var uploadArea = $('#' + type + 'UploadArea');
+    var fileInput = $('#' + type + 'ImageInput');
+    var preview = $('#' + type + 'Preview');
+    var hiddenInput = $('#id_card_' + type);
+    
+    // 点击上传区域
+    uploadArea.on('click', function() {
+        fileInput.click();
+    });
+    
+    // 文件选择
+    fileInput.on('change', function(e) {
+        handleFileSelect(e.target.files[0], type);
+    });
+    
+    // 拖拽上传
+    uploadArea.on('dragover', function(e) {
+        e.preventDefault();
+        $(this).addClass('dragover');
+    });
+    
+    uploadArea.on('dragleave', function(e) {
+        e.preventDefault();
+        $(this).removeClass('dragover');
+    });
+    
+    uploadArea.on('drop', function(e) {
+        e.preventDefault();
+        $(this).removeClass('dragover');
+        
+        var files = e.originalEvent.dataTransfer.files;
+        if (files.length > 0) {
+            handleFileSelect(files[0], type);
+        }
+    });
+}
+
+function handleFileSelect(file, type) {
+    if (!file) return;
+    
+    // 验证文件类型
+    if (!file.type.match('image.*')) {
+        alert('请选择图片文件');
+        return;
+    }
+    
+    // 验证文件大小 (5MB)
+    if (file.size > 5 * 1024 * 1024) {
+        alert('文件大小不能超过5MB');
+        return;
+    }
+    
+    var reader = new FileReader();
+    reader.onload = function(e) {
+        var base64 = e.target.result;
+        
+        // 显示预览
+        var preview = $('#' + type + 'Preview');
+        preview.attr('src', base64).show();
+        
+        // 更新上传区域显示
+        var uploadArea = $('#' + type + 'UploadArea');
+        uploadArea.html('<img src="' + base64 + '" class="upload-preview" style="max-width: 200px; max-height: 150px;"><p class="mt-2 text-success"><i class="fas fa-check"></i> 上传成功，点击重新选择</p>');
+        
+        // 保存base64数据
+        $('#id_card_' + type).val(base64.split(',')[1]); // 去掉data:image/jpeg;base64,前缀
+        
+        validateForm();
+    };
+    reader.readAsDataURL(file);
+}
+
+function validateIdCard(idCard) {
+    // 简单的身份证号码验证
+    var reg = /^[1-9]\d{5}(18|19|20)\d{2}((0[1-9])|(1[0-2]))(([0-2][1-9])|10|20|30|31)\d{3}[0-9Xx]$/;
+    
+    if (!reg.test(idCard)) {
+        $('#id_card_number').addClass('is-invalid');
+        return false;
+    } else {
+        $('#id_card_number').removeClass('is-invalid').addClass('is-valid');
+        return true;
+    }
+}
+
+function validateForm() {
+    var realName = $('#real_name').val().trim();
+    var idCardNumber = $('#id_card_number').val().trim();
+    var frontImage = $('#id_card_front').val();
+    var backImage = $('#id_card_back').val();
+    var agreed = $('#agree').is(':checked');
+    
+    var isValid = realName.length >= 2 && 
+                  idCardNumber.length === 18 && 
+                  frontImage && 
+                  backImage && 
+                  agreed;
+    
+    $('#submitBtn').prop('disabled', !isValid);
+    
+    return isValid;
+}
+</script>
+{/block}

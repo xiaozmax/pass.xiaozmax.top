@@ -1,0 +1,349 @@
+{extend name="layout/base" /}
+
+{block name="title"}人脸认证 - 多用户密码管理系统{/block}
+
+{block name="css"}
+<style>
+    .auth-container {
+        max-width: 700px;
+        margin: 30px auto;
+    }
+    .auth-card {
+        border: none;
+        border-radius: 10px;
+        box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
+    }
+    .auth-header {
+        background: linear-gradient(135deg, #17a2b8, #138496);
+        color: white;
+        border-radius: 10px 10px 0 0;
+        padding: 2rem;
+        text-align: center;
+    }
+    .auth-body {
+        padding: 2rem;
+    }
+    .camera-container {
+        position: relative;
+        width: 100%;
+        max-width: 400px;
+        margin: 0 auto 2rem;
+        border-radius: 10px;
+        overflow: hidden;
+        background-color: #f8f9fa;
+    }
+    .camera-view {
+        width: 100%;
+        height: 300px;
+        object-fit: cover;
+        background-color: #dee2e6;
+    }
+    .camera-overlay {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: 200px;
+        height: 250px;
+        border: 3px solid #007bff;
+        border-radius: 50%;
+        pointer-events: none;
+    }
+    .camera-controls {
+        text-align: center;
+        margin: 1rem 0;
+    }
+    .capture-btn {
+        width: 80px;
+        height: 80px;
+        border-radius: 50%;
+        border: 4px solid #007bff;
+        background-color: white;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        margin: 0 1rem;
+    }
+    .capture-btn:hover {
+        background-color: #007bff;
+        transform: scale(1.1);
+    }
+    .capture-btn i {
+        font-size: 2rem;
+        color: #007bff;
+    }
+    .capture-btn:hover i {
+        color: white;
+    }
+    .step-indicator {
+        display: flex;
+        justify-content: center;
+        margin-bottom: 2rem;
+    }
+    .step {
+        display: flex;
+        align-items: center;
+        margin: 0 1rem;
+    }
+    .step-number {
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        background-color: #28a745;
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-right: 0.5rem;
+        font-weight: bold;
+    }
+    .step.active .step-number {
+        background-color: #007bff;
+    }
+    .captured-image {
+        max-width: 100%;
+        max-height: 300px;
+        border-radius: 10px;
+        margin: 1rem auto;
+        display: block;
+    }
+    .face-tips {
+        background-color: #e3f2fd;
+        border-left: 4px solid #2196f3;
+        padding: 1rem;
+        margin-bottom: 2rem;
+    }
+</style>
+{/block}
+
+{block name="content"}
+<div class="auth-container">
+    <!-- 步骤指示器 -->
+    <div class="step-indicator">
+        <div class="step">
+            <div class="step-number"><i class="fas fa-check"></i></div>
+            <span>实名认证</span>
+        </div>
+        <div class="step active">
+            <div class="step-number">2</div>
+            <span>人脸认证</span>
+        </div>
+        <div class="step">
+            <div class="step-number">3</div>
+            <span>认证完成</span>
+        </div>
+    </div>
+
+    <div class="card auth-card">
+        <div class="auth-header">
+            <h3><i class="fas fa-user-check"></i> 人脸认证</h3>
+            <p class="mb-0">请配合完成人脸识别验证</p>
+        </div>
+        <div class="auth-body">
+            <!-- 认证提示 -->
+            <div class="face-tips">
+                <h6><i class="fas fa-info-circle"></i> 认证提示</h6>
+                <ul class="mb-0">
+                    <li>请确保光线充足，面部清晰可见</li>
+                    <li>请正视摄像头，保持自然表情</li>
+                    <li>请摘下帽子、墨镜等遮挡物</li>
+                    <li>请将面部完整置于取景框内</li>
+                </ul>
+            </div>
+
+            <form id="faceAuthForm" action="/user/face-auth" method="post">
+                <!-- 摄像头区域 -->
+                <div class="camera-container" id="cameraContainer">
+                    <video id="cameraView" class="camera-view" autoplay muted></video>
+                    <div class="camera-overlay"></div>
+                    <canvas id="captureCanvas" style="display: none;"></canvas>
+                </div>
+
+                <!-- 拍照控制 -->
+                <div class="camera-controls">
+                    <button type="button" class="capture-btn" id="captureBtn" title="拍照">
+                        <i class="fas fa-camera"></i>
+                    </button>
+                    <button type="button" class="capture-btn" id="retakeBtn" style="display: none;" title="重新拍照">
+                        <i class="fas fa-redo"></i>
+                    </button>
+                </div>
+
+                <!-- 拍摄的照片预览 -->
+                <div id="imagePreview" style="display: none; text-align: center;">
+                    <img id="capturedImage" class="captured-image">
+                    <p class="text-success mt-2"><i class="fas fa-check"></i> 照片拍摄成功</p>
+                </div>
+
+                <!-- 隐藏字段 -->
+                <input type="hidden" id="face_image" name="face_image">
+
+                <!-- 用户信息显示 -->
+                <div class="alert alert-light">
+                    <h6><i class="fas fa-user"></i> 认证信息</h6>
+                    <p class="mb-1"><strong>姓名：</strong>{$user.real_name|default='未设置'}</p>
+                    <p class="mb-0"><strong>身份证号：</strong>{$user.id_card_number|default='未设置'|substr=0,6}******{$user.id_card_number|default='未设置'|substr=-4}</p>
+                </div>
+
+                <button type="submit" class="btn btn-info btn-lg btn-block" id="submitBtn" disabled>
+                    <i class="fas fa-check"></i> 提交人脸认证
+                </button>
+            </form>
+
+            <!-- 备用上传方式 -->
+            <div class="text-center mt-3">
+                <p class="text-muted">摄像头无法使用？</p>
+                <button type="button" class="btn btn-outline-secondary" id="uploadBtn">
+                    <i class="fas fa-upload"></i> 上传照片
+                </button>
+                <input type="file" id="fileInput" accept="image/*" style="display: none;">
+            </div>
+        </div>
+    </div>
+</div>
+{/block}
+
+{block name="js"}
+<script>
+$(document).ready(function() {
+    let stream = null;
+    let capturedImageData = null;
+    
+    // 初始化摄像头
+    initCamera();
+    
+    // 拍照按钮
+    $('#captureBtn').on('click', capturePhoto);
+    
+    // 重新拍照按钮
+    $('#retakeBtn').on('click', function() {
+        $('#imagePreview').hide();
+        $('#cameraContainer').show();
+        $('#captureBtn').show();
+        $(this).hide();
+        $('#submitBtn').prop('disabled', true);
+        capturedImageData = null;
+    });
+    
+    // 文件上传
+    $('#uploadBtn').on('click', function() {
+        $('#fileInput').click();
+    });
+    
+    $('#fileInput').on('change', function(e) {
+        handleFileUpload(e.target.files[0]);
+    });
+    
+    // 页面卸载时关闭摄像头
+    $(window).on('beforeunload', function() {
+        if (stream) {
+            stream.getTracks().forEach(track => track.stop());
+        }
+    });
+});
+
+async function initCamera() {
+    try {
+        stream = await navigator.mediaDevices.getUserMedia({ 
+            video: { 
+                width: { ideal: 640 },
+                height: { ideal: 480 },
+                facingMode: 'user'
+            } 
+        });
+        
+        const video = document.getElementById('cameraView');
+        video.srcObject = stream;
+        
+        $('#captureBtn').prop('disabled', false);
+        
+    } catch (error) {
+        console.error('摄像头初始化失败:', error);
+        showCameraError();
+    }
+}
+
+function showCameraError() {
+    $('#cameraContainer').html(`
+        <div class="text-center p-4">
+            <i class="fas fa-exclamation-triangle fa-3x text-warning mb-3"></i>
+            <p class="text-muted">无法访问摄像头</p>
+            <p class="text-muted small">请检查摄像头权限或使用上传照片功能</p>
+        </div>
+    `);
+}
+
+function capturePhoto() {
+    const video = document.getElementById('cameraView');
+    const canvas = document.getElementById('captureCanvas');
+    const ctx = canvas.getContext('2d');
+    
+    // 设置canvas尺寸
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+    
+    // 绘制当前视频帧到canvas
+    ctx.drawImage(video, 0, 0);
+    
+    // 获取图片数据
+    const imageDataUrl = canvas.toDataURL('image/jpeg', 0.8);
+    capturedImageData = imageDataUrl.split(',')[1]; // 去掉data:image/jpeg;base64,前缀
+    
+    // 显示预览
+    $('#capturedImage').attr('src', imageDataUrl);
+    $('#imagePreview').show();
+    $('#cameraContainer').hide();
+    $('#captureBtn').hide();
+    $('#retakeBtn').show();
+    
+    // 保存到隐藏字段
+    $('#face_image').val(capturedImageData);
+    $('#submitBtn').prop('disabled', false);
+}
+
+function handleFileUpload(file) {
+    if (!file) return;
+    
+    // 验证文件类型
+    if (!file.type.match('image.*')) {
+        alert('请选择图片文件');
+        return;
+    }
+    
+    // 验证文件大小 (5MB)
+    if (file.size > 5 * 1024 * 1024) {
+        alert('文件大小不能超过5MB');
+        return;
+    }
+    
+    const reader = new FileReader();
+    reader.onload = function(e) {
+        const imageDataUrl = e.target.result;
+        capturedImageData = imageDataUrl.split(',')[1];
+        
+        // 显示预览
+        $('#capturedImage').attr('src', imageDataUrl);
+        $('#imagePreview').show();
+        $('#cameraContainer').hide();
+        $('#captureBtn').hide();
+        $('#retakeBtn').show();
+        
+        // 保存到隐藏字段
+        $('#face_image').val(capturedImageData);
+        $('#submitBtn').prop('disabled', false);
+    };
+    reader.readAsDataURL(file);
+}
+
+// 表单提交前验证
+$('#faceAuthForm').on('submit', function(e) {
+    if (!capturedImageData) {
+        e.preventDefault();
+        alert('请先拍摄或上传人脸照片');
+        return false;
+    }
+    
+    // 显示加载状态
+    $('#submitBtn').html('<i class="fas fa-spinner fa-spin"></i> 正在验证...').prop('disabled', true);
+});
+</script>
+{/block}

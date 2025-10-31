@@ -1,0 +1,127 @@
+{extend name="layout/base" /}
+
+{block name="title"}URL测试页面{/block}
+
+{block name="content"}
+<div class="container mt-4">
+    <h1>URL生成测试</h1>
+    
+    <div class="card">
+        <div class="card-header">
+            <h5>ThinkPHP URL函数测试</h5>
+        </div>
+        <div class="card-body">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>URL函数调用</th>
+                        <th>生成的URL</th>
+                        <th>测试链接</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><code>{:url('index/index')}</code></td>
+                        <td><code>{:url('index/index')}</code></td>
+                        <td><a href="{:url('index/index')}" class="btn btn-sm btn-primary">测试</a></td>
+                    </tr>
+                    <tr>
+                        <td><code>{:url('index/dashboard')}</code></td>
+                        <td><code>{:url('index/dashboard')}</code></td>
+                        <td><a href="{:url('index/dashboard')}" class="btn btn-sm btn-primary">测试</a></td>
+                    </tr>
+                    <tr>
+                        <td><code>{:url('entry/index')}</code></td>
+                        <td><code>{:url('entry/index')}</code></td>
+                        <td><a href="{:url('entry/index')}" class="btn btn-sm btn-primary">测试</a></td>
+                    </tr>
+                    <tr>
+                        <td><code>{:url('entry/create')}</code></td>
+                        <td><code>{:url('entry/create')}</code></td>
+                        <td><a href="{:url('entry/create')}" class="btn btn-sm btn-primary">测试</a></td>
+                    </tr>
+                    <tr>
+                        <td><code>{:url('entry/store')}</code></td>
+                        <td><code>{:url('entry/store')}</code></td>
+                        <td><a href="{:url('entry/store')}" class="btn btn-sm btn-primary">测试</a></td>
+                    </tr>
+                    <tr>
+                        <td><code>{:url('group/index')}</code></td>
+                        <td><code>{:url('group/index')}</code></td>
+                        <td><a href="{:url('group/index')}" class="btn btn-sm btn-primary">测试</a></td>
+                    </tr>
+                    <tr>
+                        <td><code>{:url('group/create')}</code></td>
+                        <td><code>{:url('group/create')}</code></td>
+                        <td><a href="{:url('group/create')}" class="btn btn-sm btn-primary">测试</a></td>
+                    </tr>
+                    <tr>
+                        <td><code>{:url('group/store')}</code></td>
+                        <td><code>{:url('group/store')}</code></td>
+                        <td><a href="{:url('group/store')}" class="btn btn-sm btn-primary">测试</a></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+    
+    <div class="card mt-4">
+        <div class="card-header">
+            <h5>直接URL测试</h5>
+        </div>
+        <div class="card-body">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>直接URL</th>
+                        <th>预期页面</th>
+                        <th>测试链接</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><code>/</code></td>
+                        <td>首页</td>
+                        <td><a href="/" class="btn btn-sm btn-success">测试</a></td>
+                    </tr>
+                    <tr>
+                        <td><code>/dashboard</code></td>
+                        <td>仪表板</td>
+                        <td><a href="/dashboard" class="btn btn-sm btn-success">测试</a></td>
+                    </tr>
+                    <tr>
+                        <td><code>/entry/</code></td>
+                        <td>密码条目列表</td>
+                        <td><a href="/entry/" class="btn btn-sm btn-success">测试</a></td>
+                    </tr>
+                    <tr>
+                        <td><code>/entry/create</code></td>
+                        <td>新建密码条目表单</td>
+                        <td><a href="/entry/create" class="btn btn-sm btn-success">测试</a></td>
+                    </tr>
+                    <tr>
+                        <td><code>/group/</code></td>
+                        <td>分组列表</td>
+                        <td><a href="/group/" class="btn btn-sm btn-success">测试</a></td>
+                    </tr>
+                    <tr>
+                        <td><code>/group/create</code></td>
+                        <td>新建分组表单</td>
+                        <td><a href="/group/create" class="btn btn-sm btn-success">测试</a></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+    
+    <div class="alert alert-info mt-4">
+        <h6>测试说明：</h6>
+        <ul>
+            <li>蓝色按钮测试ThinkPHP的URL函数生成的链接</li>
+            <li>绿色按钮测试直接的URL路径</li>
+            <li>如果create页面显示的是表单而不是列表，说明路由正常</li>
+            <li>如果显示列表或404错误，说明路由有问题</li>
+        </ul>
+    </div>
+</div>
+{/block}

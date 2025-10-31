@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>模板渲染测试</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="container mt-5">
+        <h1>模板渲染测试</h1>
+        <p>测试各个页面是否渲染正确的模板</p>
+        
+        <div class="row">
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header bg-primary text-white">
+                        <h5><i class="fas fa-key"></i> Entry 控制器测试</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="list-group">
+                            <a href="/entry/" class="list-group-item list-group-item-action">
+                                <i class="fas fa-list"></i> /entry/ 
+                                <span class="badge badge-info">应该显示：条目列表</span>
+                            </a>
+                            <a href="/entry/create" class="list-group-item list-group-item-action">
+                                <i class="fas fa-plus"></i> /entry/create 
+                                <span class="badge badge-success">应该显示：创建表单</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header bg-success text-white">
+                        <h5><i class="fas fa-folder"></i> Group 控制器测试</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="list-group">
+                            <a href="/group/" class="list-group-item list-group-item-action">
+                                <i class="fas fa-list"></i> /group/ 
+                                <span class="badge badge-info">应该显示：分组列表</span>
+                            </a>
+                            <a href="/group/create" class="list-group-item list-group-item-action">
+                                <i class="fas fa-plus"></i> /group/create 
+                                <span class="badge badge-success">应该显示：创建表单</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="row mt-4">
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header bg-warning text-white">
+                        <h5><i class="fas fa-user"></i> User 控制器测试</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="list-group">
+                            <a href="/auth/login" class="list-group-item list-group-item-action">
+                                <i class="fas fa-sign-in-alt"></i> /auth/login 
+                                <span class="badge badge-primary">应该显示：登录表单</span>
+                            </a>
+                            <a href="/auth/register" class="list-group-item list-group-item-action">
+                                <i class="fas fa-user-plus"></i> /auth/register 
+                                <span class="badge badge-primary">应该显示：注册表单</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header bg-info text-white">
+                        <h5><i class="fas fa-home"></i> 其他页面测试</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="list-group">
+                            <a href="/" class="list-group-item list-group-item-action">
+                                <i class="fas fa-home"></i> / 
+                                <span class="badge badge-secondary">应该显示：首页</span>
+                            </a>
+                            <a href="/dashboard" class="list-group-item list-group-item-action">
+                                <i class="fas fa-tachometer-alt"></i> /dashboard 
+                                <span class="badge badge-secondary">应该显示：仪表板</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="alert alert-success mt-4">
+            <h6><i class="fas fa-check-circle"></i> 修复内容</h6>
+            <p>已修复的控制器方法中的 <code>fetch()</code> 调用：</p>
+            <ul>
+                <li><strong>Entry控制器：</strong> create(), edit(), view() 方法</li>
+                <li><strong>Group控制器：</strong> create(), edit(), view(), authorize(), permissions() 方法</li>
+                <li><strong>User控制器：</strong> login(), register() 方法</li>
+            </ul>
+            <p>现在所有方法都明确指定了要渲染的模板名称，避免了ThinkPHP的自动推断错误。</p>
+        </div>
+        
+        <div class="card mt-4">
+            <div class="card-header bg-dark text-white">
+                <h5><i class="fas fa-bug"></i> 调试工具</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <a href="/debug/route" class="btn btn-outline-dark btn-block">
+                            <i class="fas fa-route"></i> 路由调试信息
+                        </a>
+                    </div>
+                    <div class="col-md-6">
+                        <a href="/test/route" class="btn btn-outline-dark btn-block">
+                            <i class="fas fa-cog"></i> ThinkPHP路由测试
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="alert alert-info mt-4">
+            <h6><i class="fas fa-info-circle"></i> 测试说明</h6>
+            <ul>
+                <li>点击上方链接测试每个页面是否显示正确的内容</li>
+                <li>如果create页面现在显示表单而不是列表，说明修复成功</li>
+                <li>现在create页面会显示调试信息，确认是否调用了正确的控制器方法</li>
+                <li>如果仍然有问题，可能需要清除ThinkPHP缓存</li>
+            </ul>
+        </div>
+    </div>
+    
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

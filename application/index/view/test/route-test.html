@@ -1,0 +1,82 @@
+{extend name="layout/base" /}
+
+{block name="title"}路由测试页面{/block}
+
+{block name="content"}
+<div class="container mt-4">
+    <h1>路由测试结果</h1>
+    
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5>当前请求信息</h5>
+                </div>
+                <div class="card-body">
+                    <table class="table table-sm">
+                        <tr>
+                            <th>当前URL:</th>
+                            <td><code>{$current_url}</code></td>
+                        </tr>
+                        <tr>
+                            <th>模块:</th>
+                            <td><code>{$current_module}</code></td>
+                        </tr>
+                        <tr>
+                            <th>控制器:</th>
+                            <td><code>{$current_controller}</code></td>
+                        </tr>
+                        <tr>
+                            <th>方法:</th>
+                            <td><code>{$current_action}</code></td>
+                        </tr>
+                        <tr>
+                            <th>请求方法:</th>
+                            <td><code>{$request_method}</code></td>
+                        </tr>
+                        <tr>
+                            <th>PATH_INFO:</th>
+                            <td><code>{$path_info}</code></td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5>快速测试链接</h5>
+                </div>
+                <div class="card-body">
+                    <div class="list-group">
+                        <a href="/entry/create" class="list-group-item list-group-item-action">
+                            <i class="fas fa-plus"></i> /entry/create (应该显示表单)
+                        </a>
+                        <a href="/entry/" class="list-group-item list-group-item-action">
+                            <i class="fas fa-list"></i> /entry/ (应该显示列表)
+                        </a>
+                        <a href="/group/create" class="list-group-item list-group-item-action">
+                            <i class="fas fa-folder-plus"></i> /group/create (应该显示表单)
+                        </a>
+                        <a href="/group/" class="list-group-item list-group-item-action">
+                            <i class="fas fa-folder"></i> /group/ (应该显示列表)
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="alert alert-warning mt-4">
+        <h6><i class="fas fa-exclamation-triangle"></i> 问题诊断</h6>
+        <p>如果 <code>/entry/create</code> 显示的是列表而不是表单，可能的原因：</p>
+        <ul>
+            <li>路由配置问题：检查 <code>application/route.php</code></li>
+            <li>控制器方法问题：检查 <code>Entry::create()</code> 方法</li>
+            <li>模板文件问题：检查 <code>entry/create.html</code> 模板</li>
+            <li>URL重写问题：检查 <code>.htaccess</code> 文件</li>
+        </ul>
+    </div>
+</div>
+{/block}

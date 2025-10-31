@@ -1,0 +1,340 @@
+{extend name="layout/base" /}
+
+{block name="title"}仪表板 - 多用户密码管理系统{/block}
+
+{block name="css"}
+<style>
+    .dashboard-container {
+        margin-top: 2rem;
+    }
+    .stats-card {
+        border: none;
+        border-radius: 10px;
+        box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+        transition: all 0.3s ease;
+        margin-bottom: 2rem;
+    }
+    .stats-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
+    }
+    .stats-card .card-body {
+        padding: 2rem;
+    }
+    .stats-icon {
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        color: white;
+        margin-bottom: 1rem;
+    }
+    .stats-number {
+        font-size: 2.5rem;
+        font-weight: bold;
+        margin-bottom: 0.5rem;
+    }
+    .stats-label {
+        color: #6c757d;
+        font-size: 0.875rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+    .welcome-card {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border: none;
+        border-radius: 15px;
+        margin-bottom: 2rem;
+    }
+    .welcome-card .card-body {
+        padding: 2.5rem;
+    }
+    .quick-actions {
+        margin-top: 2rem;
+    }
+    .action-btn {
+        border-radius: 10px;
+        padding: 1rem 1.5rem;
+        margin-bottom: 1rem;
+        border: none;
+        transition: all 0.3s ease;
+    }
+    .action-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
+    }
+    .recent-activity {
+        max-height: 400px;
+        overflow-y: auto;
+    }
+    .activity-item {
+        padding: 1rem;
+        border-bottom: 1px solid #e9ecef;
+        display: flex;
+        align-items: center;
+    }
+    .activity-item:last-child {
+        border-bottom: none;
+    }
+    .activity-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-right: 1rem;
+        font-size: 0.875rem;
+    }
+    .activity-content {
+        flex: 1;
+    }
+    .activity-time {
+        font-size: 0.75rem;
+        color: #6c757d;
+    }
+</style>
+{/block}
+
+{block name="content"}
+<div class="dashboard-container">
+    <!-- 欢迎卡片 -->
+    <div class="card welcome-card">
+        <div class="card-body">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <h2>欢迎回来，{$Think.session.username|default='用户'}！</h2>
+                    <p class="mb-0">管理您的密码，保护您的数字生活安全。</p>
+                </div>
+                <div class="col-md-4 text-right">
+                    <i class="fas fa-shield-alt fa-4x opacity-50"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 统计卡片 -->
+    <div class="row">
+        <div class="col-md-3">
+            <div class="card stats-card">
+                <div class="card-body text-center">
+                    <div class="stats-icon bg-primary mx-auto">
+                        <i class="fas fa-key"></i>
+                    </div>
+                    <div class="stats-number text-primary">{$data.total_entries|default=0}</div>
+                    <div class="stats-label">密码条目</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card stats-card">
+                <div class="card-body text-center">
+                    <div class="stats-icon bg-success mx-auto">
+                        <i class="fas fa-folder"></i>
+                    </div>
+                    <div class="stats-number text-success">{$data.total_groups|default=0}</div>
+                    <div class="stats-label">我的分组</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card stats-card">
+                <div class="card-body text-center">
+                    <div class="stats-icon bg-info mx-auto">
+                        <i class="fas fa-share-alt"></i>
+                    </div>
+                    <div class="stats-number text-info">{$data.shared_groups|default=0}</div>
+                    <div class="stats-label">共享分组</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card stats-card">
+                <div class="card-body text-center">
+                    <div class="stats-icon bg-warning mx-auto">
+                        <i class="fas fa-user-check"></i>
+                    </div>
+                    <div class="stats-number text-warning">
+                        {if condition="$Think.session.is_real_name_verified && $Think.session.is_face_verified"}
+                            <i class="fas fa-check text-success"></i>
+                        {else /}
+                            <i class="fas fa-times text-danger"></i>
+                        {/if}
+                    </div>
+                    <div class="stats-label">认证状态</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- 快速操作 -->
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5><i class="fas fa-bolt"></i> 快速操作</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row quick-actions">
+                        <div class="col-md-6">
+                            <a href="/entry/create" class="btn btn-primary action-btn btn-block">
+                                <i class="fas fa-plus"></i> 添加密码条目
+                            </a>
+                        </div>
+                        <div class="col-md-6">
+                            <a href="/group/create" class="btn btn-success action-btn btn-block">
+                                <i class="fas fa-folder-plus"></i> 创建分组
+                            </a>
+                        </div>
+                        <div class="col-md-6">
+                            <a href="/entry/" class="btn btn-info action-btn btn-block">
+                                <i class="fas fa-list"></i> 查看所有密码
+                            </a>
+                        </div>
+                        <div class="col-md-6">
+                            <a href="/permission/shared-groups" class="btn btn-warning action-btn btn-block">
+                                <i class="fas fa-users"></i> 共享管理
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 认证状态 -->
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5><i class="fas fa-shield-alt"></i> 安全状态</h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span>实名认证</span>
+                            {if condition="$Think.session.is_real_name_verified"}
+                                <span class="badge badge-success">已完成</span>
+                            {else /}
+                                <span class="badge badge-danger">未完成</span>
+                            {/if}
+                        </div>
+                        {if condition="!$Think.session.is_real_name_verified"}
+                        <small class="text-muted">
+                            <a href="/user/realname-auth" class="text-primary">立即认证</a>
+                        </small>
+                        {/if}
+                    </div>
+                    
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span>人脸认证</span>
+                            {if condition="$Think.session.is_face_verified"}
+                                <span class="badge badge-success">已完成</span>
+                            {elseif condition="$Think.session.is_real_name_verified" /}
+                                <span class="badge badge-warning">可认证</span>
+                            {else /}
+                                <span class="badge badge-secondary">需实名认证</span>
+                            {/if}
+                        </div>
+                        {if condition="$Think.session.is_real_name_verified && !$Think.session.is_face_verified"}
+                        <small class="text-muted">
+                            <a href="/user/face-auth" class="text-primary">立即认证</a>
+                        </small>
+                        {/if}
+                    </div>
+                    
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span>账户安全</span>
+                            {if condition="$Think.session.is_real_name_verified && $Think.session.is_face_verified"}
+                                <span class="badge badge-success">高</span>
+                            {elseif condition="$Think.session.is_real_name_verified" /}
+                                <span class="badge badge-warning">中</span>
+                            {else /}
+                                <span class="badge badge-danger">低</span>
+                            {/if}
+                        </div>
+                    </div>
+                    
+                    <a href="/user/profile" class="btn btn-outline-primary btn-sm btn-block">
+                        <i class="fas fa-user-cog"></i> 管理账户
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 最近活动 -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5><i class="fas fa-history"></i> 最近活动</h5>
+                </div>
+                <div class="card-body">
+                    <div class="recent-activity">
+                        <div class="activity-item">
+                            <div class="activity-icon bg-primary text-white">
+                                <i class="fas fa-sign-in-alt"></i>
+                            </div>
+                            <div class="activity-content">
+                                <div>用户登录</div>
+                                <div class="activity-time">刚刚</div>
+                            </div>
+                        </div>
+                        
+                        <div class="text-center text-muted py-3">
+                            <i class="fas fa-info-circle"></i> 暂无更多活动记录
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{/block}
+
+{block name="js"}
+<script>
+$(document).ready(function() {
+    // 定期检查会话状态
+    setInterval(function() {
+        $.get('/session/check')
+            .done(function(response) {
+                if (response.success && response.data.status === 'warning') {
+                    // 会话即将过期，显示提醒
+                    showSessionWarning(response.data.remaining_time);
+                }
+            })
+            .fail(function() {
+                // 会话检查失败，可能需要重新登录
+                console.log('会话检查失败');
+            });
+    }, 60000); // 每分钟检查一次
+});
+
+function showSessionWarning(remainingTime) {
+    const minutes = Math.floor(remainingTime / 60);
+    const seconds = remainingTime % 60;
+    
+    if (confirm(`您的会话将在 ${minutes}分${seconds}秒 后过期，是否延长会话？`)) {
+        $.post('/session/extend')
+            .done(function(response) {
+                if (response.success) {
+                    console.log('会话已延长');
+                } else {
+                    alert('会话延长失败，请重新登录');
+                    window.location.href = '/auth/login';
+                }
+            })
+            .fail(function() {
+                alert('会话延长失败，请重新登录');
+                window.location.href = '/auth/login';
+            });
+    }
+}
+</script>
+{/block}

@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>密码管理 - 编辑分组</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container">
+            <a class="navbar-brand" href="{:url('index/index')}">
+                <i class="fa fa-shield"></i> 密码管理器
+            </a>
+            <div class="navbar-nav ml-auto">
+                <a class="nav-link" href="{:url('entry/index')}">密码条目</a>
+                <a class="nav-link" href="{:url('group/index')}">分组管理</a>
+                <a class="nav-link" href="{:url('user/profile')}">个人资料</a>
+                <a class="nav-link" href="{:url('auth/logout')}">退出登录</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        <div class="row justify-content-center">
+            <div class="col-md-8">
+                <div class="card">
+                    <div class="card-header">
+                        <h4 class="mb-0">
+                            <i class="fa fa-edit"></i> 编辑分组 - {$group.name}
+                        </h4>
+                    </div>
+                    <div class="card-body">
+                        <form action="{:url('group/update', ['id' => $group.id])}" method="post" id="groupForm">
+                            <div class="form-group">
+                                <label for="name">分组名称 <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="name" name="name" 
+                                       placeholder="请输入分组名称" required maxlength="100"
+                                       value="{$group.name}">
+                                <small class="form-text text-muted">分组名称用于标识和组织您的密码条目</small>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="description">分组描述</label>
+                                <textarea class="form-control" id="description" name="description" 
+                                          rows="3" placeholder="请输入分组描述（可选）" maxlength="500">{$group.description}</textarea>
+                                <small class="form-text text-muted">描述分组的用途或包含的内容类型</small>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="permission_level">默认权限级别 <span class="text-danger">*</span></label>
+                                <select class="form-control" id="permission_level" name="permission_level" required>
+                                    {volist name="permissionLevels" id="level" key="value"}
+                                    <option value="{$value}" {if $value == $group.permission_level}selected{/if}>
+                                        {$level}
+                                    </option>
+                                    {/volist}
+                                </select>
+                                <small class="form-text text-muted">
+                                    设置当您授权其他用户访问此分组时的默认权限级别
+                                </small>
+                            </div>
+                            
+                            <div class="alert alert-warning">
+                                <h6><i class="fa fa-exclamation-triangle"></i> 注意：</h6>
+                                <p class="mb-0">
+                                    修改权限级别不会影响已授权用户的权限，如需调整已授权用户的权限，
+                                    请前往 <a href="{:url('group/authorize', ['id' => $group.id])}" class="alert-link">授权管理</a> 页面进行设置。
+                                </p>
+                            </div>
+                            
+                            <div class="alert alert-info">
+                                <h6><i class="fa fa-info-circle"></i> 权限级别说明：</h6>
+                                <ul class="mb-0">
+                                    <li><strong>登录查看：</strong>用户登录后即可查看分组内容</li>
+                                    <li><strong>验证查看：</strong>需要额外身份验证才能查看分组内容</li>
+                                    <li><strong>实名查看：</strong>需要完成实名认证才能查看分组内容</li>
+                                </ul>
+                            </div>
+                            
+                            <div class="form-group mb-0">
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fa fa-save"></i> 保存修改
+                                </button>
+                                <a href="{:url('group/view', ['id' => $group.id])}" class="btn btn-info ml-2">
+                                    <i class="fa fa-eye"></i> 查看分组
+                                </a>
+                                <a href="{:url('group/index')}" class="btn btn-secondary ml-2">
+                                    <i class="fa fa-arrow-left"></i> 返回列表
+                                </a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+                
+                <!-- 分组统计信息 -->
+                <div class="card mt-3">
+                    <div class="card-header">
+                        <h6 class="mb-0"><i class="fa fa-bar-chart"></i> 分组统计</h6>
+                    </div>
+                    <div class="card-body">
+                        <div class="row text-center">
+                            <div class="col-md-4">
+                                <h4 class="text-primary">{$group.entry_count}</h4>
+                                <small class="text-muted">密码条目数</small>
+                            </div>
+                            <div class="col-md-4">
+                                <h4 class="text-success">{$group.authorized_user_count}</h4>
+                                <small class="text-muted">授权用户数</small>
+                            </div>
+                            <div class="col-md-4">
+                                <h4 class="text-info">{$group.created_at|date='Y-m-d'}</h4>
+                                <small class="text-muted">创建日期</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/jquery@3.6.0/dist/jquery.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        $(document).ready(function() {
+            // 表单验证
+            $('#groupForm').on('submit', function(e) {
+                const name = $('#name').val().trim();
+                
+                if (!name) {
+                    alert('请输入分组名称');
+                    $('#name').focus();
+                    e.preventDefault();
+                    return false;
+                }
+                
+                if (name.length > 100) {
+                    alert('分组名称长度不能超过100个字符');
+                    $('#name').focus();
+                    e.preventDefault();
+                    return false;
+                }
+                
+                const description = $('#description').val();
+                if (description.length > 500) {
+                    alert('分组描述长度不能超过500个字符');
+                    $('#description').focus();
+                    e.preventDefault();
+                    return false;
+                }
+            });
+            
+            // 字符计数
+            $('#name').on('input', function() {
+                const length = $(this).val().length;
+                const maxLength = 100;
+                if (length > maxLength * 0.8) {
+                    $(this).next('.form-text').text(`还可输入 ${maxLength - length} 个字符`);
+                } else {
+                    $(this).next('.form-text').text('分组名称用于标识和组织您的密码条目');
+                }
+            });
+            
+            $('#description').on('input', function() {
+                const length = $(this).val().length;
+                const maxLength = 500;
+                if (length > maxLength * 0.8) {
+                    $(this).next('.form-text').text(`还可输入 ${maxLength - length} 个字符`);
+                } else {
+                    $(this).next('.form-text').text('描述分组的用途或包含的内容类型');
+                }
+            });
+        });
+    </script>
+</body>
+</html>

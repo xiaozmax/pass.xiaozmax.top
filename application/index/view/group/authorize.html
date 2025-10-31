@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>密码管理 - 分组权限设置</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <style>
+        .user-search-result {
+            cursor: pointer;
+            transition: background-color 0.2s;
+            padding: 10px;
+            border-bottom: 1px solid #eee;
+        }
+        .user-search-result:hover {
+            background-color: #f8f9fa;
+        }
+        .user-search-result:last-child {
+            border-bottom: none;
+        }
+        .permission-badge {
+            font-size: 0.85em;
+        }
+        .permission-level-card {
+            border-left: 4px solid #007bff;
+            transition: all 0.3s;
+        }
+        .permission-level-card:hover {
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        .permission-level-login { border-left-color: #28a745; }
+        .permission-level-verify { border-left-color: #ffc107; }
+        .permission-level-realname { border-left-color: #dc3545; }
+        .search-results {
+            max-height: 300px;
+            overflow-y: auto;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            background: white;
+            position: absolute;
+            width: 100%;
+            z-index: 1000;
+            display: none;
+        }
+        .user-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: #007bff;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+    </style>
+</head><body
+ class="bg-light">
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container">
+            <a class="navbar-brand" href="{:url('index/index')}">
+                <i class="fa fa-shield"></i> 密码管理器
+            </a>
+            <div class="navbar-nav ml-auto">
+                <a class="nav-link" href="{:url('entry/index')}">密码条目</a>
+                <a class="nav-link" href="{:url('group/index')}">分组管理</a>
+                <a class="nav-link" href="{:url('user/profile')}">个人资料</a>
+                <a class="nav-link" href="{:url('auth/logout')}">退出登录</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        <!-- 分组信息 -->
+        <div class="row mb-4">
+            <div class="col-md-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h4 class="mb-0">
+                            <i class="fa fa-users text-primary"></i> 分组权限设置 - {$group.name}
+                            <span class="badge badge-info permission-badge ml-2">
+                                默认权限: {$group.permission_level_text}
+                            </span>
+                        </h4>
+                    </div>
+                    <div class="card-body">
+                        <p class="card-text">
+                            {if $group.description}
+                            {$group.description}
+                            {else}
+                            暂无描述
+                            {/if}
+                        </p>
+                        <div class="row">
+                            <div class="col-md-4">
+                                <strong>密码条目数：</strong>
+                                <span class="text-primary">{$group.entry_count} 个</span>
+                            </div>
+                            <div class="col-md-4">
+                                <strong>已授权用户：</strong>
+                                <span class="text-success">{$group.authorized_user_count} 人</span>
+                            </div>
+                            <div class="col-md-4">
+                                <a href="{:url('group/view', ['id' => $group.id])}" class="btn btn-sm btn-outline-primary">
+                                    <i class="fa fa-eye"></i> 查看分组
+                                </a>
+                                <a href="{:url('group/edit', ['id' => $group.id])}" class="btn btn-sm btn-outline-secondary ml-1">
+                                    <i class="fa fa-edit"></i> 编辑分组
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>        
+        <!-- 权限级别说明 -->
+        <div class="row mb-4">
+            <div class="col-md-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0"><i class="fa fa-info-circle text-info"></i> 权限级别说明</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div class="card permission-level-card permission-level-login h-100">
+                                    <div class="card-body text-center">
+                                        <i class="fa fa-sign-in fa-2x text-success mb-2"></i>
+                                        <h6 class="card-title">登录查看</h6>
+                                        <p class="card-text small">用户登录后即可查看分组内容，适用于一般共享场景</p>
+                                        <span class="badge badge-success">安全级别：低</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="card permission-level-card permission-level-verify h-100">
+                                    <div class="card-body text-center">
+                                        <i class="fa fa-shield fa-2x text-warning mb-2"></i>
+                                        <h6 class="card-title">验证查看</h6>
+                                        <p class="card-text small">需要额外身份验证才能查看，适用于重要信息共享</p>
+                                        <span class="badge badge-warning">安全级别：中</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="card permission-level-card permission-level-realname h-100">
+                                    <div class="card-body text-center">
+                                        <i class="fa fa-id-card fa-2x text-danger mb-2"></i>
+                                        <h6 class="card-title">实名查看</h6>
+                                        <p class="card-text small">需要完成实名认证才能查看，适用于机密信息共享</p>
+                                        <span class="badge badge-danger">安全级别：高</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>      
+  <div class="row">
+            <!-- 添加用户授权 -->
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0"><i class="fa fa-user-plus text-success"></i> 添加用户授权</h5>
+                    </div>
+                    <div class="card-body">
+                        <form id="addUserForm">
+                            <div class="form-group">
+                                <label for="userSearch">搜索用户</label>
+                                <div class="position-relative">
+                                    <input type="text" class="form-control" id="userSearch" 
+                                           placeholder="输入用户名、邮箱或真实姓名搜索用户">
+                                    <div class="search-results" id="searchResults"></div>
+                                </div>
+                                <small class="form-text text-muted">输入至少2个字符开始搜索</small>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="permissionLevel">权限级别</label>
+                                <select class="form-control" id="permissionLevel" required>
+                                    <option value="">请选择权限级别</option>
+                                    {volist name="permissionLevels" id="level" key="value"}
+                                    <option value="{$value}">{$level}</option>
+                                    {/volist}
+                                </select>
+                            </div>
+                            
+                            <input type="hidden" id="selectedUserId" value="">
+                            <input type="hidden" id="groupId" value="{$group.id}">
+                            
+                            <button type="submit" class="btn btn-success" id="addUserBtn" disabled>
+                                <i class="fa fa-plus"></i> 添加授权
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div> 
+           <!-- 已授权用户列表 -->
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0"><i class="fa fa-users text-primary"></i> 已授权用户</h5>
+                        <span class="badge badge-primary">{count($authorizedUsers)} 人</span>
+                    </div>
+                    <div class="card-body" style="max-height: 400px; overflow-y: auto;">
+                        {if !empty($authorizedUsers)}
+                        <div class="list-group list-group-flush">
+                            {volist name="authorizedUsers" id="authUser"}
+                            <div class="list-group-item d-flex justify-content-between align-items-center p-3">
+                                <div class="d-flex align-items-center">
+                                    <div class="user-avatar mr-3">
+                                        {$authUser.user.username|substr=0,1|upper}
+                                    </div>
+                                    <div>
+                                        <h6 class="mb-1">{$authUser.user.username}</h6>
+                                        <small class="text-muted">
+                                            {$authUser.user.email}
+                                            {if $authUser.user.real_name}
+                                            | {$authUser.user.real_name}
+                                            {/if}
+                                            {if $authUser.user.is_real_name_verified}
+                                            <i class="fa fa-check-circle text-success" title="已实名认证"></i>
+                                            {/if}
+                                        </small>
+                                        <br>
+                                        <small class="text-muted">
+                                            授权时间: {$authUser.granted_at|date='Y-m-d H:i'}
+                                        </small>
+                                    </div>
+                                </div>
+                                <div class="text-right">
+                                    <div class="mb-2">
+                                        <select class="form-control form-control-sm permission-select" 
+                                                data-user-id="{$authUser.user_id}" 
+                                                data-group-id="{$group.id}">
+                                            {volist name="permissionLevels" id="level" key="value"}
+                                            <option value="{$value}" {if $value == $authUser.permission_level}selected{/if}>
+                                                {$level|substr=0,4}
+                                            </option>
+                                            {/volist}
+                                        </select>
+                                    </div>
+                                    <button class="btn btn-sm btn-outline-danger revoke-btn" 
+                                            data-user-id="{$authUser.user_id}" 
+                                            data-username="{$authUser.user.username}"
+                                            data-group-id="{$group.id}">
+                                        <i class="fa fa-times"></i> 撤销
+                                    </button>
+                                </div>
+                            </div>
+                            {/volist}
+                        </div>
+                        {else}
+                        <div class="text-center text-muted py-4">
+                            <i class="fa fa-users fa-3x mb-3"></i>
+                            <p>暂无授权用户</p>
+                            <small>使用左侧搜索功能添加用户授权</small>
+                        </div>
+                        {/if}
+                    </div>
+                </div>
+            </div>
+        </div>     
+   <!-- 返回按钮 -->
+        <div class="row mt-4">
+            <div class="col-md-12 text-center">
+                <a href="{:url('group/index')}" class="btn btn-secondary">
+                    <i class="fa fa-arrow-left"></i> 返回分组列表
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/jquery@3.6.0/dist/jquery.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        $(document).ready(function() {
+            let searchTimeout;
+            
+            // 用户搜索功能
+            $('#userSearch').on('input', function() {
+                const keyword = $(this).val().trim();
+                const groupId = $('#groupId').val();
+                
+                clearTimeout(searchTimeout);
+                
+                if (keyword.length < 2) {
+                    $('#searchResults').hide().empty();
+                    return;
+                }
+                
+                searchTimeout = setTimeout(function() {
+                    $.ajax({
+                        url: '{:url("group/searchUsers")}',
+                        type: 'POST',
+                        data: {
+                            keyword: keyword,
+                            group_id: groupId
+                        },
+                        dataType: 'json',
+                        success: function(response) {
+                            if (response.success) {
+                                displaySearchResults(response.users);
+                            } else {
+                                showMessage('搜索失败: ' + response.message, 'danger');
+                            }
+                        },
+                        error: function() {
+                            showMessage('搜索请求失败，请重试', 'danger');
+                        }
+                    });
+                }, 300);
+            });       
+     
+            // 显示搜索结果
+            function displaySearchResults(users) {
+                const resultsContainer = $('#searchResults');
+                resultsContainer.empty();
+                
+                if (users.length === 0) {
+                    resultsContainer.html('<div class="user-search-result text-muted">未找到匹配的用户</div>');
+                } else {
+                    users.forEach(function(user) {
+                        const verifiedIcon = user.is_real_name_verified ? 
+                            '<i class="fa fa-check-circle text-success ml-1" title="已实名认证"></i>' : '';
+                        
+                        const userItem = $(`
+                            <div class="user-search-result" data-user-id="${user.id}">
+                                <div class="d-flex align-items-center">
+                                    <div class="user-avatar mr-2">
+                                        ${user.username.charAt(0).toUpperCase()}
+                                    </div>
+                                    <div>
+                                        <div class="font-weight-bold">${user.username}${verifiedIcon}</div>
+                                        <small class="text-muted">${user.email}</small>
+                                        ${user.real_name ? `<br><small class="text-muted">${user.real_name}</small>` : ''}
+                                    </div>
+                                </div>
+                            </div>
+                        `);
+                        
+                        resultsContainer.append(userItem);
+                    });
+                }
+                
+                resultsContainer.show();
+            }
+            
+            // 选择用户
+            $(document).on('click', '.user-search-result', function() {
+                if ($(this).data('user-id')) {
+                    const userId = $(this).data('user-id');
+                    const userName = $(this).find('.font-weight-bold').text().replace(/\s*$/, '');
+                    
+                    $('#selectedUserId').val(userId);
+                    $('#userSearch').val(userName);
+                    $('#searchResults').hide();
+                    $('#addUserBtn').prop('disabled', false);
+                }
+            });
+            
+            // 点击其他地方隐藏搜索结果
+            $(document).on('click', function(e) {
+                if (!$(e.target).closest('#userSearch, #searchResults').length) {
+                    $('#searchResults').hide();
+                }
+            }); 
+           
+            // 添加用户授权
+            $('#addUserForm').on('submit', function(e) {
+                e.preventDefault();
+                
+                const userId = $('#selectedUserId').val();
+                const permissionLevel = $('#permissionLevel').val();
+                const groupId = $('#groupId').val();
+                
+                if (!userId || !permissionLevel) {
+                    showMessage('请选择用户和权限级别', 'warning');
+                    return;
+                }
+                
+                $.ajax({
+                    url: '{:url("group/grantAccess")}',
+                    type: 'POST',
+                    data: {
+                        group_id: groupId,
+                        user_id: userId,
+                        permission_level: permissionLevel
+                    },
+                    dataType: 'json',
+                    success: function(response) {
+                        if (response.code === 1) {
+                            showMessage('授权成功', 'success');
+                            setTimeout(function() {
+                                location.reload();
+                            }, 1500);
+                        } else {
+                            showMessage('授权失败: ' + response.msg, 'danger');
+                        }
+                    },
+                    error: function() {
+                        showMessage('授权请求失败，请重试', 'danger');
+                    }
+                });
+            });
+            
+            // 修改用户权限
+            $('.permission-select').on('change', function() {
+                const userId = $(this).data('user-id');
+                const groupId = $(this).data('group-id');
+                const newPermission = $(this).val();
+                
+                $.ajax({
+                    url: '{:url("group/grantAccess")}',
+                    type: 'POST',
+                    data: {
+                        group_id: groupId,
+                        user_id: userId,
+                        permission_level: newPermission
+                    },
+                    dataType: 'json',
+                    success: function(response) {
+                        if (response.code === 1) {
+                            showMessage('权限修改成功', 'success');
+                        } else {
+                            showMessage('权限修改失败: ' + response.msg, 'danger');
+                        }
+                    },
+                    error: function() {
+                        showMessage('权限修改请求失败，请重试', 'danger');
+                    }
+                });
+            });  
+          
+            // 撤销用户权限
+            $('.revoke-btn').on('click', function() {
+                const userId = $(this).data('user-id');
+                const userName = $(this).data('username');
+                const groupId = $(this).data('group-id');
+                
+                if (confirm(`确定要撤销用户 "${userName}" 的访问权限吗？`)) {
+                    $.ajax({
+                        url: '{:url("group/revokeAccess")}',
+                        type: 'POST',
+                        data: {
+                            group_id: groupId,
+                            user_id: userId
+                        },
+                        dataType: 'json',
+                        success: function(response) {
+                            if (response.code === 1) {
+                                showMessage('权限撤销成功', 'success');
+                                setTimeout(function() {
+                                    location.reload();
+                                }, 1500);
+                            } else {
+                                showMessage('权限撤销失败: ' + response.msg, 'danger');
+                            }
+                        },
+                        error: function() {
+                            showMessage('权限撤销请求失败，请重试', 'danger');
+                        }
+                    });
+                }
+            });
+            
+            // 显示消息提示
+            function showMessage(message, type) {
+                const alertClass = `alert-${type}`;
+                const alertHtml = `
+                    <div class="alert ${alertClass} alert-dismissible fade show" role="alert">
+                        ${message}
+                        <button type="button" class="close" data-dismiss="alert">
+                            <span>&times;</span>
+                        </button>
+                    </div>
+                `;
+                
+                // 移除现有的提示
+                $('.alert').remove();
+                
+                // 添加新提示到页面顶部
+                $('body').prepend(alertHtml);
+                
+                // 自动隐藏成功消息
+                if (type === 'success') {
+                    setTimeout(function() {
+                        $('.alert').fadeOut();
+                    }, 3000);
+                }
+            }
+        });
+    </script>
+</body>
+</html>

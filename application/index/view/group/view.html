@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>密码管理 - 查看分组</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <style>
+        .entry-card {
+            transition: transform 0.2s;
+        }
+        .entry-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        .site-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 4px;
+        }
+        .password-field {
+            font-family: monospace;
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 4px;
+            padding: 8px;
+            cursor: pointer;
+        }
+        .permission-badge {
+            font-size: 0.9em;
+        }
+    </style>
+</head>
+<body class="bg-light">
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container">
+            <a class="navbar-brand" href="{:url('index/index')}">
+                <i class="fa fa-shield"></i> 密码管理器
+            </a>
+            <div class="navbar-nav ml-auto">
+                <a class="nav-link" href="{:url('entry/index')}">密码条目</a>
+                <a class="nav-link" href="{:url('group/index')}">分组管理</a>
+                <a class="nav-link" href="{:url('user/profile')}">个人资料</a>
+                <a class="nav-link" href="{:url('auth/logout')}">退出登录</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        <!-- 分组信息 -->
+        <div class="row mb-4">
+            <div class="col-md-12">
+                <div class="card">
+                    <div class="card-header">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <h4 class="mb-0">
+                                <i class="fa fa-folder text-primary"></i> {$group.name}
+                                <span class="badge badge-info permission-badge ml-2">
+                                    {$group.permission_level_text}
+                                </span>
+                            </h4>
+                            {if $isOwner}
+                            <div class="btn-group">
+                                <a href="{:url('group/edit', ['id' => $group.id])}" class="btn btn-sm btn-outline-success">
+                                    <i class="fa fa-edit"></i> 编辑
+                                </a>
+                                <a href="{:url('group/permissions', ['id' => $group.id])}" class="btn btn-sm btn-outline-warning">
+                                    <i class="fa fa-cogs"></i> 权限设置
+                                </a>
+                                <a href="{:url('group/authorize', ['id' => $group.id])}" class="btn btn-sm btn-outline-info">
+                                    <i class="fa fa-users"></i> 用户授权
+                                </a>
+                            </div>
+                            {/if}
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        {if $group.description}
+                        <p class="card-text">{$group.description}</p>
+                        {else}
+                        <p class="card-text text-muted">暂无描述</p>
+                        {/if}
+                        
+                        <div class="row">
+                            <div class="col-md-3">
+                                <strong>创建时间：</strong><br>
+                                <span class="text-muted">{$group.created_at|date='Y-m-d H:i:s'}</span>
+                            </div>
+                            <div class="col-md-3">
+                                <strong>密码条目：</strong><br>
+                                <span class="text-primary">{$entries|count} 个</span>
+                            </div>
+                            <div class="col-md-3">
+                                <strong>授权用户：</strong><br>
+                                <span class="text-success">{$authorizedUsers|count} 个</span>
+                            </div>
+                            <div class="col-md-3">
+                                <strong>访问权限：</strong><br>
+                                <span class="text-info">{$accessLevel}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 操作栏 -->
+        {if $isOwner}
+        <div class="row mb-3">
+            <div class="col-md-12">
+                <div class="card">
+                    <div class="card-body py-2">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <a href="{:url('entry/create', ['group_id' => $group.id])}" class="btn btn-sm btn-success">
+                                    <i class="fa fa-plus"></i> 添加密码条目
+                                </a>
+                            </div>
+                            <div>
+                                <button class="btn btn-sm btn-info" onclick="showMoveEntriesModal()">
+                                    <i class="fa fa-exchange"></i> 批量移入条目
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {/if}
+
+        <!-- 密码条目列表 -->
+        <div class="row">
+            {if count($entries) > 0}
+            {volist name="entries" id="entry"}
+            <div class="col-md-6 col-lg-4 mb-3">
+                <div class="card entry-card h-100">
+                    <div class="card-body">
+                        <div class="d-flex align-items-center mb-2">
+                            <img src="{$entry.site_icon}" alt="网站图标" class="site-icon mr-2" 
+                                 onerror="this.src='/static/images/default-site-icon.png'">
+                            <div>
+                                <h6 class="card-title mb-0">{$entry.site_name}</h6>
+                                {if $entry.site_url}
+                                <small class="text-muted">
+                                    <a href="{$entry.site_url_formatted}" target="_blank" class="text-decoration-none">
+                                        {$entry.site_url}
+                                    </a>
+                                </small>
+                                {/if}
+                            </div>
+                        </div>
+                        
+                        <div class="mb-2">
+                            <strong>用户名:</strong> {$entry.username}
+                        </div>
+                        
+                        <div class="mb-2">
+                            <strong>密码:</strong>
+                            <div class="password-field" onclick="showPassword({$entry.id})">
+                                <span id="password_{$entry.id}">点击查看密码</span>
+                                <i class="fa fa-eye float-right"></i>
+                            </div>
+                        </div>
+                        
+                        {if $entry.notes}
+                        <div class="mb-2">
+                            <small class="text-muted">
+                                <strong>备注:</strong> {$entry.notes|mb_substr=0,50,'utf-8'}
+                                {if mb_strlen($entry.notes, 'utf-8') > 50}...{/if}
+                            </small>
+                        </div>
+                        {/if}
+                        
+                        <div class="text-right">
+                            <small class="text-muted">
+                                更新于 {$entry.updated_at|date='m-d H:i'}
+                            </small>
+                        </div>
+                    </div>
+                    <div class="card-footer bg-transparent">
+                        <div class="btn-group btn-group-sm w-100">
+                            <a href="{:url('entry/view', ['id' => $entry.id])}" 
+                               class="btn btn-outline-primary">
+                                <i class="fa fa-eye"></i> 查看
+                            </a>
+                            {if $isOwner}
+                            <a href="{:url('entry/edit', ['id' => $entry.id])}" 
+                               class="btn btn-outline-success">
+                                <i class="fa fa-edit"></i> 编辑
+                            </a>
+                            <button class="btn btn-outline-warning" 
+                                    onclick="removeFromGroup({$entry.id}, '{$entry.site_name}')">
+                                <i class="fa fa-minus"></i> 移出
+                            </button>
+                            {/if}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {/volist}
+            {else}
+            <div class="col-md-12">
+                <div class="text-center py-5">
+                    <i class="fa fa-folder-open fa-3x text-muted mb-3"></i>
+                    <h5 class="text-muted">分组中暂无密码条目</h5>
+                    {if $isOwner}
+                    <p class="text-muted">点击下方按钮添加密码条目到此分组</p>
+                    <a href="{:url('entry/create', ['group_id' => $group.id])}" class="btn btn-primary mr-2">
+                        <i class="fa fa-plus"></i> 新建条目
+                    </a>
+                    <button class="btn btn-info" onclick="showMoveEntriesModal()">
+                        <i class="fa fa-exchange"></i> 移入现有条目
+                    </button>
+                    {else}
+                    <p class="text-muted">此分组暂时没有密码条目</p>
+                    {/if}
+                </div>
+            </div>
+            {/if}
+        </div>
+
+        <!-- 授权用户列表 -->
+        {if $isOwner && count($authorizedUsers) > 0}
+        <div class="row mt-4">
+            <div class="col-md-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h6 class="mb-0"><i class="fa fa-users"></i> 授权用户列表</h6>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-sm">
+                                <thead>
+                                    <tr>
+                                        <th>用户名</th>
+                                        <th>邮箱</th>
+                                        <th>权限级别</th>
+                                        <th>授权时间</th>
+                                        <th>操作</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {volist name="authorizedUsers" id="authUser"}
+                                    <tr>
+                                        <td>{$authUser.user.username}</td>
+                                        <td>{$authUser.user.email}</td>
+                                        <td>
+                                            <span class="badge badge-info">
+                                                {$authUser.permission_level_text}
+                                            </span>
+                                        </td>
+                                        <td>{$authUser.granted_at|date='Y-m-d H:i'}</td>
+                                        <td>
+                                            <button class="btn btn-sm btn-outline-danger" 
+                                                    onclick="revokeAccess({$authUser.user_id}, '{$authUser.user.username}')">
+                                                <i class="fa fa-times"></i> 撤销
+                                            </button>
+                                        </td>
+                                    </tr>
+                                    {/volist}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {/if}
+
+        <!-- 返回按钮 -->
+        <div class="row mt-4">
+            <div class="col-md-12">
+                <a href="{:url('group/index')}" class="btn btn-secondary">
+                    <i class="fa fa-arrow-left"></i> 返回分组列表
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- 移入条目模态框 -->
+    {if $isOwner}
+    <div class="modal fade" id="moveEntriesModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">移入密码条目到分组</h5>
+                    <button type="button" class="close" data-dismiss="modal">
+                        <span>&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div id="available-entries">
+                        <p class="text-center">
+                            <i class="fa fa-spinner fa-spin"></i> 正在加载可移入的条目...
+                        </p>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">取消</button>
+                    <button type="button" class="btn btn-primary" onclick="moveSelectedEntries()">
+                        <i class="fa fa-check"></i> 移入选中条目
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    {/if}
+
+    <script src="https://cdn.jsdelivr.net/npm/jquery@3.6.0/dist/jquery.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // 显示密码
+        function showPassword(entryId) {
+            const passwordElement = document.getElementById('password_' + entryId);
+            
+            if (passwordElement.textContent === '点击查看密码') {
+                $.ajax({
+                    url: '{:url("entry/getPassword")}',
+                    method: 'POST',
+                    data: { id: entryId },
+                    success: function(response) {
+                        if (response.success) {
+                            passwordElement.textContent = response.password;
+                            passwordElement.style.fontFamily = 'monospace';
+                            
+                            // 5秒后隐藏密码
+                            setTimeout(function() {
+                                passwordElement.textContent = '点击查看密码';
+                                passwordElement.style.fontFamily = 'inherit';
+                            }, 5000);
+                        } else {
+                            alert('获取密码失败: ' + response.message);
+                        }
+                    },
+                    error: function() {
+                        alert('网络错误，请稍后重试');
+                    }
+                });
+            }
+        }
+        
+        // 从分组中移出条目
+        function removeFromGroup(entryId, siteName) {
+            if (confirm('确定要将密码条目 "' + siteName + '" 从此分组中移出吗？')) {
+                $.ajax({
+                    url: '{:url("entry/removeFromGroup")}',
+                    method: 'POST',
+                    data: { 
+                        entry_id: entryId,
+                        group_id: {$group.id}
+                    },
+                    success: function(response) {
+                        if (response.code === 1) {
+                            location.reload();
+                        } else {
+                            alert('移出失败: ' + response.msg);
+                        }
+                    },
+                    error: function() {
+                        alert('网络错误，请稍后重试');
+                    }
+                });
+            }
+        }
+        
+        // 显示移入条目模态框
+        function showMoveEntriesModal() {
+            $('#moveEntriesModal').modal('show');
+            loadAvailableEntries();
+        }
+        
+        // 加载可移入的条目
+        function loadAvailableEntries() {
+            $.ajax({
+                url: '{:url("group/getAvailableEntries")}',
+                method: 'GET',
+                data: { group_id: {$group.id} },
+                success: function(response) {
+                    if (response.success) {
+                        let html = '';
+                        if (response.entries.length > 0) {
+                            response.entries.forEach(function(entry) {
+                                html += `
+                                    <div class="form-check mb-2">
+                                        <input class="form-check-input" type="checkbox" value="${entry.id}" id="entry_${entry.id}">
+                                        <label class="form-check-label" for="entry_${entry.id}">
+                                            <strong>${entry.site_name}</strong> - ${entry.username}
+                                            ${entry.site_url ? '<br><small class="text-muted">' + entry.site_url + '</small>' : ''}
+                                        </label>
+                                    </div>
+                                `;
+                            });
+                        } else {
+                            html = '<p class="text-muted text-center">没有可移入的密码条目</p>';
+                        }
+                        $('#available-entries').html(html);
+                    } else {
+                        $('#available-entries').html('<p class="text-danger text-center">加载失败: ' + response.message + '</p>');
+                    }
+                },
+                error: function() {
+                    $('#available-entries').html('<p class="text-danger text-center">网络错误，请稍后重试</p>');
+                }
+            });
+        }
+        
+        // 移入选中的条目
+        function moveSelectedEntries() {
+            const selectedIds = [];
+            $('#available-entries input[type="checkbox"]:checked').each(function() {
+                selectedIds.push($(this).val());
+            });
+            
+            if (selectedIds.length === 0) {
+                alert('请选择要移入的条目');
+                return;
+            }
+            
+            $.ajax({
+                url: '{:url("group/moveEntriesToGroup")}',
+                method: 'POST',
+                data: {
+                    entry_ids: selectedIds,
+                    group_id: {$group.id}
+                },
+                success: function(response) {
+                    if (response.code === 1) {
+                        $('#moveEntriesModal').modal('hide');
+                        location.reload();
+                    } else {
+                        alert('移入失败: ' + response.msg);
+                    }
+                },
+                error: function() {
+                    alert('网络错误，请稍后重试');
+                }
+            });
+        }
+        
+        // 撤销用户权限
+        function revokeAccess(userId, username) {
+            if (confirm('确定要撤销用户 "' + username + '" 的访问权限吗？')) {
+                $.ajax({
+                    url: '{:url("group/revokeAccess")}',
+                    method: 'POST',
+                    data: {
+                        group_id: {$group.id},
+                        user_id: userId
+                    },
+                    success: function(response) {
+                        if (response.code === 1) {
+                            location.reload();
+                        } else {
+                            alert('撤销失败: ' + response.msg);
+                        }
+                    },
+                    error: function() {
+                        alert('网络错误，请稍后重试');
+                    }
+                });
+            }
+        }
+    </script>
+</body>
+</html>

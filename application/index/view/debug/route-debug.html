@@ -1,0 +1,111 @@
+{extend name="layout/base" /}
+
+{block name="title"}路由调试信息{/block}
+
+{block name="content"}
+<div class="container mt-4">
+    <h1>路由调试信息</h1>
+    
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5>当前请求信息</h5>
+                </div>
+                <div class="card-body">
+                    <table class="table table-sm">
+                        <tr>
+                            <th>URL:</th>
+                            <td><code>{$requestInfo.url}</code></td>
+                        </tr>
+                        <tr>
+                            <th>Base URL:</th>
+                            <td><code>{$requestInfo.baseUrl}</code></td>
+                        </tr>
+                        <tr>
+                            <th>Path Info:</th>
+                            <td><code>{$requestInfo.pathinfo}</code></td>
+                        </tr>
+                        <tr>
+                            <th>模块:</th>
+                            <td><code>{$requestInfo.module}</code></td>
+                        </tr>
+                        <tr>
+                            <th>控制器:</th>
+                            <td><code>{$requestInfo.controller}</code></td>
+                        </tr>
+                        <tr>
+                            <th>方法:</th>
+                            <td><code>{$requestInfo.action}</code></td>
+                        </tr>
+                        <tr>
+                            <th>请求方法:</th>
+                            <td><code>{$requestInfo.method}</code></td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5>路由信息</h5>
+                </div>
+                <div class="card-body">
+                    <h6>路由参数:</h6>
+                    <pre>{$requestInfo.param|json_encode:JSON_PRETTY_PRINT}</pre>
+                    
+                    <h6>路由信息:</h6>
+                    <pre>{$routeInfo|json_encode:JSON_PRETTY_PRINT}</pre>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="card mt-4">
+        <div class="card-header">
+            <h5>测试特定路由</h5>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-4">
+                    <a href="/entry/" class="btn btn-primary btn-block mb-2">测试 /entry/</a>
+                </div>
+                <div class="col-md-4">
+                    <a href="/entry/create" class="btn btn-success btn-block mb-2">测试 /entry/create</a>
+                </div>
+                <div class="col-md-4">
+                    <a href="/group/create" class="btn btn-info btn-block mb-2">测试 /group/create</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="card mt-4">
+        <div class="card-header">
+            <h5>服务器环境变量 (部分)</h5>
+        </div>
+        <div class="card-body">
+            <table class="table table-sm">
+                <tr>
+                    <th>REQUEST_URI:</th>
+                    <td><code>{$serverInfo.REQUEST_URI}</code></td>
+                </tr>
+                <tr>
+                    <th>SCRIPT_NAME:</th>
+                    <td><code>{$serverInfo.SCRIPT_NAME}</code></td>
+                </tr>
+                <tr>
+                    <th>PATH_INFO:</th>
+                    <td><code>{$serverInfo.PATH_INFO|default='未设置'}</code></td>
+                </tr>
+                <tr>
+                    <th>QUERY_STRING:</th>
+                    <td><code>{$serverInfo.QUERY_STRING|default='未设置'}</code></td>
+                </tr>
+            </table>
+        </div>
+    </div>
+</div>
+{/block}

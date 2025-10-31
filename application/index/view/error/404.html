@@ -1,0 +1,29 @@
+{extend name="layout/base" /}
+
+{block name="title"}{$title} - 多用户密码管理系统{/block}
+
+{block name="content"}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="text-center">
+            <div class="error-template">
+                <h1>
+                    <i class="fas fa-exclamation-triangle text-warning"></i>
+                </h1>
+                <h2>404 - 页面未找到</h2>
+                <div class="error-details">
+                    {$message}
+                </div>
+                <div class="error-actions mt-4">
+                    <a href="/" class="btn btn-primary btn-lg">
+                        <i class="fas fa-home"></i> 返回首页
+                    </a>
+                    <a href="javascript:history.back()" class="btn btn-secondary btn-lg">
+                        <i class="fas fa-arrow-left"></i> 返回上页
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{/block}
